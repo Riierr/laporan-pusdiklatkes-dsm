@@ -1,0 +1,1133 @@
+import React, { useRef, useState } from 'react';
+import {
+  ArrowDown,
+  ArrowUp,
+  Building2,
+  CalendarDays,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  PenTool,
+  Plus,
+  Stamp,
+  Trash2,
+  Upload,
+  Users,
+} from 'lucide-react';
+import {
+  ScheduleDay,
+  ScheduleSessionRow,
+  SuratTugasAssignee,
+  SuratTugasData,
+} from '../types/report';
+import { compressImageFile, isAcceptedImageFile } from '../utils/image';
+import { generateId } from '../utils/sampleData';
+import { formatJplNumber, sumDayJpl } from '../utils/suratTugasPreset';
+
+export type SuratTugasTab = 'kop-surat' | 'petugas' | 'jadwal' | 'pengesahan';
+
+interface SuratTugasEditorProps {
+  data: SuratTugasData;
+  activeTab: SuratTugasTab;
+  onTabChange: (tab: SuratTugasTab) => void;
+  onChange: (patch: Partial<SuratTugasData>) => void;
+  onError: (msg: string) => void;
+}
+
+const TAB_ORDER: SuratTugasTab[] = ['kop-surat', 'petugas', 'jadwal', 'pengesahan'];
+
+export const SuratTugasEditor: React.FC<SuratTugasEditorProps> = ({
+  data,
+  activeTab,
+  onTabChange,
+  onChange,
+  onError,
+}) => {
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
+  const stampInputRef = useRef<HTMLInputElement | null>(null);
+  const signInputRef = useRef<HTMLInputElement | null>(null);
+  const [expandedDayIds, setExpandedDayIds] = useState<Record<string, boolean>>(() => {
+    const init: Record<string, boolean> = {};
+    if (data.jadwalDays[1]) init[data.jadwalDays[1].id] = true;
+    else if (data.jadwalDays[0]) init[data.jadwalDays[0].id] = true;
+    return init;
+  });
+
+  const handleImageUpload = async (
+    file: File | undefined,
+    onLoaded: (dataUrl: string) => void
+  ) => {
+    if (!file) return;
+    if (!isAcceptedImageFile(file)) {
+      onError('Format gambar harus JPG, PNG, atau WEBP.');
+      return;
+    }
+    try {
+      const { dataUrl } = await compressImageFile(file, {
+        maxWidth: 600,
+        maxHeight: 400,
+        quality: 0.9,
+        preservePng: true,
+      });
+      onLoaded(dataUrl);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : 'Gagal membaca file gambar.');
+    }
+  };
+
+  // Assignees CRUD
+  const addAssignee = () => {
+    const next: SuratTugasAssignee = {
+      id: generateId('as'),
+      nama: '',
+      jabatan: 'Fasilitator',
+      tanggalPenugasan: '',
+      metode: 'Daring & Luring',
+    };
+    onChange({ assignees: [...data.assignees, next] });
+  };
+
+  const updateAssignee = (id: string, patch: Partial<SuratTugasAssignee>) => {
+    onChange({
+      assignees: data.assignees.map((a) => (a.id === id ? { ...a, ...patch } : a)),
+    });
+  };
+
+  const moveAssignee = (idx: number, dir: -1 | 1) => {
+    const target = idx + dir;
+    if (target < 0 || target >= data.assignees.length) return;
+    const next = [...data.assignees];
+    const [moved] = next.splice(idx, 1);
+    next.splice(target, 0, moved);
+    onChange({ assignees: next });
+  };
+
+  const removeAssignee = (id: string) => {
+    onChange({ assignees: data.assignees.filter((a) => a.id !== id) });
+  };
+
+  // Schedule Days & Sessions CRUD
+  const toggleDay = (id: string) => {
+    setExpandedDayIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const addDay = () => {
+    const num = data.jadwalDays.length;
+    const nextDay: ScheduleDay = {
+      id: generateId('day'),
+      hariLabel: `HARI KE ${num}`,
+      tanggalLabel: '',
+      metodeVertikal: 'KLASIKAL',
+      subtotalLabel: `Jumlah JPL Hari ${num}`,
+      sessions: [
+        {
+          id: generateId('ses'),
+          waktu: '08.00 – 09.00',
+          materi: '',
+          jplT: '',
+          jplP: '',
+          jplJlm: '',
+          fasilitator: '',
+        },
+      ],
+    };
+    onChange({ jadwalDays: [...data.jadwalDays, nextDay] });
+    setExpandedDayIds((prev) => ({ ...prev, [nextDay.id]: true }));
+  };
+
+  const updateDay = (dayId: string, patch: Partial<ScheduleDay>) => {
+    onChange({
+      jadwalDays: data.jadwalDays.map((d) => (d.id === dayId ? { ...d, ...patch } : d)),
+    });
+  };
+
+  const removeDay = (dayId: string) => {
+    onChange({ jadwalDays: data.jadwalDays.filter((d) => d.id !== dayId) });
+  };
+
+  const addSession = (dayId: string) => {
+    const targetDay = data.jadwalDays.find((d) => d.id === dayId);
+    if (!targetDay) return;
+    const newSes: ScheduleSessionRow = {
+      id: generateId('ses'),
+      waktu: '',
+      materi: '',
+      jplT: '',
+      jplP: '',
+      jplJlm: '',
+      fasilitator: '',
+    };
+    updateDay(dayId, { sessions: [...targetDay.sessions, newSes] });
+  };
+
+  const updateSession = (
+    dayId: string,
+    sesId: string,
+    patch: Partial<ScheduleSessionRow>
+  ) => {
+    const targetDay = data.jadwalDays.find((d) => d.id === dayId);
+    if (!targetDay) return;
+    updateDay(dayId, {
+      sessions: targetDay.sessions.map((s) => {
+        if (s.id !== sesId) return s;
+        const merged = { ...s, ...patch };
+        if ('jplT' in patch || 'jplP' in patch) {
+          const tVal = merged.jplT.trim().replace(',', '.');
+          const pVal = merged.jplP.trim().replace(',', '.');
+          if (!tVal && !pVal) {
+            merged.jplJlm = '';
+          } else {
+            const sum = (Number(tVal) || 0) + (Number(pVal) || 0);
+            merged.jplJlm = formatJplNumber(sum);
+          }
+        }
+        return merged;
+      }),
+    });
+  };
+
+  const removeSession = (dayId: string, sesId: string) => {
+    const targetDay = data.jadwalDays.find((d) => d.id === dayId);
+    if (!targetDay) return;
+    updateDay(dayId, {
+      sessions: targetDay.sessions.filter((s) => s.id !== sesId),
+    });
+  };
+
+  const currentIndex = TAB_ORDER.indexOf(activeTab);
+
+  return (
+    <>
+      <nav className="editor-tabs" aria-label="Tahapan surat tugas fasilitator">
+        <button
+          type="button"
+          className={`editor-tab${activeTab === 'kop-surat' ? ' is-active' : ''}`}
+          onClick={() => onTabChange('kop-surat')}
+        >
+          <span className="editor-tab-icon" aria-hidden="true">
+            <Building2 size={15} />
+          </span>
+          <span>1. Kop &amp; Surat</span>
+        </button>
+
+        <button
+          type="button"
+          className={`editor-tab${activeTab === 'petugas' ? ' is-active' : ''}`}
+          onClick={() => onTabChange('petugas')}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span className="editor-tab-icon" aria-hidden="true">
+              <Users size={15} />
+            </span>
+            <span className="tab-badge">{data.assignees.length}</span>
+          </div>
+          <span>2. Fasilitator</span>
+        </button>
+
+        <button
+          type="button"
+          className={`editor-tab${activeTab === 'jadwal' ? ' is-active' : ''}`}
+          onClick={() => onTabChange('jadwal')}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span className="editor-tab-icon" aria-hidden="true">
+              <CalendarDays size={15} />
+            </span>
+            <span className="tab-badge">{data.jadwalDays.length}</span>
+          </div>
+          <span>3. Jadwal</span>
+        </button>
+
+        <button
+          type="button"
+          className={`editor-tab${activeTab === 'pengesahan' ? ' is-active' : ''}`}
+          onClick={() => onTabChange('pengesahan')}
+        >
+          <span className="editor-tab-icon" aria-hidden="true">
+            <PenTool size={15} />
+          </span>
+          <span>4. Pengesahan</span>
+        </button>
+      </nav>
+
+      <div className="editor-scroll">
+        {activeTab === 'kop-surat' && (
+          <div>
+            <h2 className="editor-section-title">Kop Surat &amp; Isi Surat Tugas</h2>
+
+            <div className="field">
+              <span className="field-label">Logo Kop Surat (Kubus SM)</span>
+              <div className="inline-upload-row">
+                <div className="thumb-box">
+                  {data.kopLogoDataUrl ? (
+                    <img src={data.kopLogoDataUrl} alt="Logo kop surat" />
+                  ) : (
+                    <Building2 size={20} style={{ color: 'var(--color-ink-muted)' }} />
+                  )}
+                </div>
+                <input
+                  ref={logoInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  hidden
+                  onChange={(e) => {
+                    void handleImageUpload(e.target.files?.[0], (url) =>
+                      onChange({ kopLogoDataUrl: url })
+                    );
+                    e.target.value = '';
+                  }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => logoInputRef.current?.click()}
+                >
+                  <Upload size={14} />
+                  <span>Ganti Logo</span>
+                </button>
+                {data.kopLogoDataUrl && (
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-danger-ghost"
+                    onClick={() => onChange({ kopLogoDataUrl: '' })}
+                  >
+                    Hapus
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="field">
+              <label className="field-label" htmlFor="st-kop-nama">
+                Nama Perusahaan / Lembaga
+              </label>
+              <input
+                id="st-kop-nama"
+                type="text"
+                className="input"
+                value={data.kopNamaPerusahaan}
+                onChange={(e) => onChange({ kopNamaPerusahaan: e.target.value })}
+              />
+            </div>
+
+            <div className="field-grid" style={{ marginBottom: 16 }}>
+              <div className="field">
+                <label className="field-label" htmlFor="st-kop-tagline">
+                  Tagline
+                </label>
+                <input
+                  id="st-kop-tagline"
+                  type="text"
+                  className="input"
+                  value={data.kopTagline}
+                  onChange={(e) => onChange({ kopTagline: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label className="field-label" htmlFor="st-kop-npwp">
+                  NPWP
+                </label>
+                <input
+                  id="st-kop-npwp"
+                  type="text"
+                  className="input"
+                  value={data.kopNpwp}
+                  onChange={(e) => onChange({ kopNpwp: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="field">
+              <label className="field-label" htmlFor="st-kop-akta">
+                Akta Notaris
+              </label>
+              <input
+                id="st-kop-akta"
+                type="text"
+                className="input"
+                value={data.kopAktaNotaris}
+                onChange={(e) => onChange({ kopAktaNotaris: e.target.value })}
+              />
+            </div>
+
+            <div className="field">
+              <label className="field-label" htmlFor="st-kop-sk">
+                Keputusan Menkumham RI
+              </label>
+              <input
+                id="st-kop-sk"
+                type="text"
+                className="input"
+                value={data.kopMenkumham}
+                onChange={(e) => onChange({ kopMenkumham: e.target.value })}
+              />
+            </div>
+
+            <div className="field">
+              <label className="field-label" htmlFor="st-kop-alamat">
+                Footer Alamat (muncul di tiap halaman)
+              </label>
+              <input
+                id="st-kop-alamat"
+                type="text"
+                className="input"
+                value={data.kopAlamat}
+                onChange={(e) => onChange({ kopAlamat: e.target.value })}
+              />
+            </div>
+
+            <div className="field">
+              <label className="field-label" htmlFor="st-kop-kontak">
+                Footer Telepon &amp; Email
+              </label>
+              <input
+                id="st-kop-kontak"
+                type="text"
+                className="input"
+                value={data.kopKontak}
+                onChange={(e) => onChange({ kopKontak: e.target.value })}
+              />
+            </div>
+
+            <hr className="editor-divider" />
+
+            <div className="field-grid" style={{ marginBottom: 16 }}>
+              <div className="field">
+                <label className="field-label" htmlFor="st-judul">
+                  Judul Dokumen
+                </label>
+                <input
+                  id="st-judul"
+                  type="text"
+                  className="input"
+                  value={data.judulSurat}
+                  onChange={(e) => onChange({ judulSurat: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label className="field-label" htmlFor="st-nomor">
+                  Nomor Surat Tugas
+                </label>
+                <input
+                  id="st-nomor"
+                  type="text"
+                  className="input"
+                  value={data.nomorSurat}
+                  onChange={(e) => onChange({ nomorSurat: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="field">
+              <label className="field-label" htmlFor="st-pembuka">
+                Paragraf Pembuka
+              </label>
+              <textarea
+                id="st-pembuka"
+                className="textarea"
+                value={data.paragrafPembuka}
+                onChange={(e) => onChange({ paragrafPembuka: e.target.value })}
+              />
+            </div>
+
+            <div className="field">
+              <label className="field-label" htmlFor="st-tugas">
+                Paragraf Keterangan Tugas
+              </label>
+              <textarea
+                id="st-tugas"
+                className="textarea"
+                style={{ minHeight: 72 }}
+                value={data.paragrafTugas}
+                onChange={(e) => onChange({ paragrafTugas: e.target.value })}
+              />
+            </div>
+
+            <div className="field">
+              <label className="field-label" htmlFor="st-tgl">
+                Tanggal Pelaksanaan
+              </label>
+              <input
+                id="st-tgl"
+                type="text"
+                className="input"
+                value={data.detailTanggal}
+                onChange={(e) => onChange({ detailTanggal: e.target.value })}
+              />
+            </div>
+
+            <div className="field">
+              <label className="field-label" htmlFor="st-wkt">
+                Waktu
+              </label>
+              <input
+                id="st-wkt"
+                type="text"
+                className="input"
+                value={data.detailWaktu}
+                onChange={(e) => onChange({ detailWaktu: e.target.value })}
+              />
+            </div>
+
+            <div className="field">
+              <label className="field-label" htmlFor="st-tmp">
+                Tempat
+              </label>
+              <input
+                id="st-tmp"
+                type="text"
+                className="input"
+                value={data.detailTempat}
+                onChange={(e) => onChange({ detailTempat: e.target.value })}
+              />
+            </div>
+
+            <div className="field">
+              <label className="field-label" htmlFor="st-penutup">
+                Kalimat Penutup
+              </label>
+              <input
+                id="st-penutup"
+                type="text"
+                className="input"
+                value={data.kalimatPenutup}
+                onChange={(e) => onChange({ kalimatPenutup: e.target.value })}
+              />
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'petugas' && (
+          <div>
+            <div className="skill-toolbar-head" style={{ marginBottom: 14 }}>
+              <h2 className="editor-section-title" style={{ margin: 0, borderBottom: 0 }}>
+                Daftar Petugas &amp; Fasilitator ({data.assignees.length})
+              </h2>
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                onClick={addAssignee}
+              >
+                <Plus size={14} />
+                <span>Tambah Petugas</span>
+              </button>
+            </div>
+
+            <div className="rundown-list">
+              {data.assignees.map((person, idx) => (
+                <div key={person.id} className="rundown-row">
+                  <div className="rundown-row-head">
+                    <span className="field-label">No. {idx + 1}</span>
+                    <div className="skill-head-actions">
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-ghost"
+                        onClick={() => moveAssignee(idx, -1)}
+                        disabled={idx === 0}
+                        aria-label={`Naikkan petugas ${idx + 1}`}
+                      >
+                        <ArrowUp size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-ghost"
+                        onClick={() => moveAssignee(idx, 1)}
+                        disabled={idx === data.assignees.length - 1}
+                        aria-label={`Turunkan petugas ${idx + 1}`}
+                      >
+                        <ArrowDown size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-danger-ghost"
+                        onClick={() => removeAssignee(person.id)}
+                        aria-label={`Hapus petugas ${idx + 1}`}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="field-grid">
+                    <div className="field">
+                      <label className="field-hint" htmlFor={`as-nama-${person.id}`}>
+                        Nama
+                      </label>
+                      <input
+                        id={`as-nama-${person.id}`}
+                        type="text"
+                        className="input"
+                        value={person.nama}
+                        onChange={(e) =>
+                          updateAssignee(person.id, { nama: e.target.value })
+                        }
+                        placeholder="Nama lengkap"
+                      />
+                    </div>
+                    <div className="field">
+                      <label className="field-hint" htmlFor={`as-jab-${person.id}`}>
+                        Jabatan
+                      </label>
+                      <input
+                        id={`as-jab-${person.id}`}
+                        type="text"
+                        className="input"
+                        value={person.jabatan}
+                        onChange={(e) =>
+                          updateAssignee(person.id, { jabatan: e.target.value })
+                        }
+                        placeholder="PMP/ Fasilitator"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="field-grid">
+                    <div className="field">
+                      <label className="field-hint" htmlFor={`as-tgl-${person.id}`}>
+                        Tanggal Penugasan
+                      </label>
+                      <input
+                        id={`as-tgl-${person.id}`}
+                        type="text"
+                        className="input"
+                        value={person.tanggalPenugasan}
+                        onChange={(e) =>
+                          updateAssignee(person.id, { tanggalPenugasan: e.target.value })
+                        }
+                        placeholder="31 Okt – 05 Nov 2026"
+                      />
+                    </div>
+                    <div className="field">
+                      <label className="field-hint" htmlFor={`as-met-${person.id}`}>
+                        Metode
+                      </label>
+                      <input
+                        id={`as-met-${person.id}`}
+                        type="text"
+                        className="input"
+                        value={person.metode}
+                        onChange={(e) =>
+                          updateAssignee(person.id, { metode: e.target.value })
+                        }
+                        placeholder="Daring & Luring"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'jadwal' && (
+          <div>
+            <div className="skill-toolbar-head" style={{ marginBottom: 12 }}>
+              <h2 className="editor-section-title" style={{ margin: 0, borderBottom: 0 }}>
+                Lampiran Jadwal Pelatihan
+              </h2>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+                <input
+                  type="checkbox"
+                  checked={data.tampilkanJadwal}
+                  onChange={(e) => onChange({ tampilkanJadwal: e.target.checked })}
+                />
+                <span>Sertakan Jadwal</span>
+              </label>
+            </div>
+
+            {data.tampilkanJadwal && (
+              <>
+                <div className="field">
+                  <label className="field-label" htmlFor="jd-j1">
+                    Judul Jadwal (Baris 1)
+                  </label>
+                  <input
+                    id="jd-j1"
+                    type="text"
+                    className="input"
+                    value={data.jadwalJudul1}
+                    onChange={(e) => onChange({ jadwalJudul1: e.target.value })}
+                  />
+                </div>
+                <div className="field">
+                  <label className="field-label" htmlFor="jd-j2">
+                    Lokasi / Aula (Baris 2)
+                  </label>
+                  <input
+                    id="jd-j2"
+                    type="text"
+                    className="input"
+                    value={data.jadwalJudul2}
+                    onChange={(e) => onChange({ jadwalJudul2: e.target.value })}
+                  />
+                </div>
+                <div className="field">
+                  <label className="field-label" htmlFor="jd-j3">
+                    Rentang Tanggal (Baris 3)
+                  </label>
+                  <input
+                    id="jd-j3"
+                    type="text"
+                    className="input"
+                    value={data.jadwalJudul3}
+                    onChange={(e) => onChange({ jadwalJudul3: e.target.value })}
+                  />
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginBottom: 12,
+                  }}
+                >
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5 }}>
+                    <input
+                      type="checkbox"
+                      checked={data.tampilkanWatermark}
+                      onChange={(e) => onChange({ tampilkanWatermark: e.target.checked })}
+                    />
+                    <span>Tampilkan watermark logo DSM</span>
+                  </label>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-primary"
+                    onClick={addDay}
+                  >
+                    <Plus size={14} />
+                    <span>Tambah Hari</span>
+                  </button>
+                </div>
+
+                <div className="skill-editor-list">
+                  {data.jadwalDays.map((day, dIdx) => {
+                    const isOpen = !!expandedDayIds[day.id];
+                    const sub = sumDayJpl(day);
+
+                    return (
+                      <div key={day.id} className="skill-editor-card">
+                        <div className="skill-editor-card-head">
+                          <button
+                            type="button"
+                            className="skill-accordion-btn"
+                            onClick={() => toggleDay(day.id)}
+                            aria-expanded={isOpen}
+                          >
+                            <span className="skill-num-badge">{dIdx}</span>
+                            <div className="skill-head-text">
+                              <span className="skill-head-name">
+                                {day.hariLabel || `Hari ${dIdx}`}{' '}
+                                {day.tanggalLabel ? `(${day.tanggalLabel})` : ''}
+                              </span>
+                              <span className="skill-head-sub">
+                                {day.sessions.length} sesi, {day.metodeVertikal || '-'}, JPL:{' '}
+                                {formatJplNumber(sub.jlm)}
+                              </span>
+                            </div>
+                            {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-danger-ghost"
+                            onClick={() => removeDay(day.id)}
+                            aria-label={`Hapus ${day.hariLabel}`}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+
+                        {isOpen && (
+                          <div className="skill-editor-card-body">
+                            <div className="field-grid" style={{ marginBottom: 12 }}>
+                              <div className="field">
+                                <label className="field-hint" htmlFor={`dy-h-${day.id}`}>
+                                  Label Hari
+                                </label>
+                                <input
+                                  id={`dy-h-${day.id}`}
+                                  type="text"
+                                  className="input"
+                                  value={day.hariLabel}
+                                  onChange={(e) =>
+                                    updateDay(day.id, { hariLabel: e.target.value })
+                                  }
+                                />
+                              </div>
+                              <div className="field">
+                                <label className="field-hint" htmlFor={`dy-t-${day.id}`}>
+                                  Tanggal Hari
+                                </label>
+                                <input
+                                  id={`dy-t-${day.id}`}
+                                  type="text"
+                                  className="input"
+                                  value={day.tanggalLabel}
+                                  onChange={(e) =>
+                                    updateDay(day.id, { tanggalLabel: e.target.value })
+                                  }
+                                />
+                              </div>
+                            </div>
+
+                            <div className="field-grid" style={{ marginBottom: 12 }}>
+                              <div className="field">
+                                <label className="field-hint" htmlFor={`dy-m-${day.id}`}>
+                                  Metode Kolom (Vertikal)
+                                </label>
+                                <input
+                                  id={`dy-m-${day.id}`}
+                                  type="text"
+                                  className="input"
+                                  value={day.metodeVertikal}
+                                  onChange={(e) =>
+                                    updateDay(day.id, { metodeVertikal: e.target.value })
+                                  }
+                                  placeholder="DARING atau KLASIKAL"
+                                />
+                              </div>
+                              <div className="field">
+                                <label className="field-hint" htmlFor={`dy-s-${day.id}`}>
+                                  Label Subtotal
+                                </label>
+                                <input
+                                  id={`dy-s-${day.id}`}
+                                  type="text"
+                                  className="input"
+                                  value={day.subtotalLabel}
+                                  onChange={(e) =>
+                                    updateDay(day.id, { subtotalLabel: e.target.value })
+                                  }
+                                  placeholder="Kosongkan jika tanpa subtotal"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="rundown-list">
+                              {day.sessions.map((ses) => (
+                                <div key={ses.id} className="rundown-row">
+                                  <div className="rundown-row-head">
+                                    <label
+                                      style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: 6,
+                                        fontSize: 12,
+                                      }}
+                                    >
+                                      <input
+                                        type="checkbox"
+                                        checked={!!ses.isBreak}
+                                        onChange={(e) =>
+                                          updateSession(day.id, ses.id, {
+                                            isBreak: e.target.checked,
+                                          })
+                                        }
+                                      />
+                                      <span>Baris Istirahat (tebal miring)</span>
+                                    </label>
+                                    <button
+                                      type="button"
+                                      className="btn btn-sm btn-danger-ghost"
+                                      onClick={() => removeSession(day.id, ses.id)}
+                                      aria-label="Hapus sesi"
+                                    >
+                                      <Trash2 size={13} />
+                                    </button>
+                                  </div>
+
+                                  <div className="field-grid">
+                                    <input
+                                      type="text"
+                                      className="input"
+                                      value={ses.waktu}
+                                      onChange={(e) =>
+                                        updateSession(day.id, ses.id, {
+                                          waktu: e.target.value,
+                                        })
+                                      }
+                                      placeholder="07.30 – 08.00"
+                                    />
+                                    <input
+                                      type="text"
+                                      className="input"
+                                      value={ses.fasilitator}
+                                      onChange={(e) =>
+                                        updateSession(day.id, ses.id, {
+                                          fasilitator: e.target.value,
+                                        })
+                                      }
+                                      placeholder="Pelatih / Fasilitator"
+                                    />
+                                  </div>
+
+                                  <textarea
+                                    className="textarea"
+                                    style={{ minHeight: 54 }}
+                                    value={ses.materi}
+                                    onChange={(e) =>
+                                      updateSession(day.id, ses.id, {
+                                        materi: e.target.value,
+                                      })
+                                    }
+                                    placeholder="Nama materi / topik..."
+                                  />
+
+                                  <div
+                                    style={{
+                                      display: 'grid',
+                                      gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                                      gap: 8,
+                                    }}
+                                  >
+                                    <input
+                                      type="text"
+                                      className="input"
+                                      value={ses.jplT}
+                                      onChange={(e) =>
+                                        updateSession(day.id, ses.id, {
+                                          jplT: e.target.value,
+                                        })
+                                      }
+                                      placeholder="JPL T"
+                                    />
+                                    <input
+                                      type="text"
+                                      className="input"
+                                      value={ses.jplP}
+                                      onChange={(e) =>
+                                        updateSession(day.id, ses.id, {
+                                          jplP: e.target.value,
+                                        })
+                                      }
+                                      placeholder="JPL P"
+                                    />
+                                    <input
+                                      type="text"
+                                      className="input"
+                                      value={ses.jplJlm}
+                                      onChange={(e) =>
+                                        updateSession(day.id, ses.id, {
+                                          jplJlm: e.target.value,
+                                        })
+                                      }
+                                      placeholder="Jlm"
+                                    />
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+
+                            <button
+                              type="button"
+                              className="btn btn-sm"
+                              style={{ width: '100%' }}
+                              onClick={() => addSession(day.id)}
+                            >
+                              <Plus size={14} />
+                              <span>Tambah Sesi di {day.hariLabel}</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'pengesahan' && (
+          <div>
+            <h2 className="editor-section-title">Pengesahan Direktur, Stempel &amp; TTD</h2>
+
+            <div className="field">
+              <label className="field-label" htmlFor="st-kota-tgl">
+                Kota &amp; Tanggal Tanda Tangan
+              </label>
+              <input
+                id="st-kota-tgl"
+                type="text"
+                className="input"
+                value={data.kotaTanggalTtd}
+                onChange={(e) => onChange({ kotaTanggalTtd: e.target.value })}
+              />
+            </div>
+
+            <div className="field-grid" style={{ marginBottom: 16 }}>
+              <div className="field">
+                <label className="field-label" htmlFor="st-inst-1">
+                  Baris Instansi 1
+                </label>
+                <input
+                  id="st-inst-1"
+                  type="text"
+                  className="input"
+                  value={data.instansiTtdBaris1}
+                  onChange={(e) => onChange({ instansiTtdBaris1: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label className="field-label" htmlFor="st-inst-2">
+                  Baris Instansi 2
+                </label>
+                <input
+                  id="st-inst-2"
+                  type="text"
+                  className="input"
+                  value={data.instansiTtdBaris2}
+                  onChange={(e) => onChange({ instansiTtdBaris2: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="field-grid" style={{ marginBottom: 16 }}>
+              <div className="field">
+                <label className="field-label" htmlFor="st-dir-nama">
+                  Nama Pejabat / Direktur
+                </label>
+                <input
+                  id="st-dir-nama"
+                  type="text"
+                  className="input"
+                  value={data.namaDirektur}
+                  onChange={(e) => onChange({ namaDirektur: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label className="field-label" htmlFor="st-dir-jab">
+                  Jabatan
+                </label>
+                <input
+                  id="st-dir-jab"
+                  type="text"
+                  className="input"
+                  value={data.jabatanDirektur}
+                  onChange={(e) => onChange({ jabatanDirektur: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="field">
+              <span className="field-label">Gambar Stempel Lembaga (Opsional)</span>
+              <div className="inline-upload-row">
+                <div className="thumb-box">
+                  {data.stempelDataUrl ? (
+                    <img src={data.stempelDataUrl} alt="Stempel lembaga" />
+                  ) : (
+                    <Stamp size={18} style={{ color: 'var(--color-ink-muted)' }} />
+                  )}
+                </div>
+                <input
+                  ref={stampInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  hidden
+                  onChange={(e) => {
+                    void handleImageUpload(e.target.files?.[0], (url) =>
+                      onChange({ stempelDataUrl: url })
+                    );
+                    e.target.value = '';
+                  }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => stampInputRef.current?.click()}
+                >
+                  <Upload size={14} />
+                  <span>{data.stempelDataUrl ? 'Ganti Stempel' : 'Upload Stempel'}</span>
+                </button>
+                {data.stempelDataUrl && (
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-danger-ghost"
+                    onClick={() => onChange({ stempelDataUrl: '' })}
+                  >
+                    Hapus
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="field">
+              <span className="field-label">Gambar Tanda Tangan Direktur (Opsional)</span>
+              <div className="inline-upload-row">
+                <div className="thumb-box">
+                  {data.ttdDataUrl ? (
+                    <img src={data.ttdDataUrl} alt="Tanda tangan direktur" />
+                  ) : (
+                    <PenTool size={18} style={{ color: 'var(--color-ink-muted)' }} />
+                  )}
+                </div>
+                <input
+                  ref={signInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  hidden
+                  onChange={(e) => {
+                    void handleImageUpload(e.target.files?.[0], (url) =>
+                      onChange({ ttdDataUrl: url })
+                    );
+                    e.target.value = '';
+                  }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => signInputRef.current?.click()}
+                >
+                  <Upload size={14} />
+                  <span>{data.ttdDataUrl ? 'Ganti TTD' : 'Upload TTD'}</span>
+                </button>
+                {data.ttdDataUrl && (
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-danger-ghost"
+                    onClick={() => onChange({ ttdDataUrl: '' })}
+                  >
+                    Hapus
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="editor-footer-nav">
+        <button
+          type="button"
+          className="btn btn-sm"
+          disabled={currentIndex === 0}
+          onClick={() => onTabChange(TAB_ORDER[currentIndex - 1])}
+        >
+          <ChevronLeft size={15} />
+          <span>Sebelumnya</span>
+        </button>
+        <div className="editor-step-progress">
+          <span className="field-hint">
+            Langkah {currentIndex + 1} dari {TAB_ORDER.length}
+          </span>
+          <div className="editor-step-track" aria-hidden="true">
+            <div
+              className="editor-step-fill"
+              style={{ transform: `scaleX(${(currentIndex + 1) / TAB_ORDER.length})` }}
+            />
+          </div>
+        </div>
+        <button
+          type="button"
+          className="btn btn-sm btn-primary"
+          disabled={currentIndex === TAB_ORDER.length - 1}
+          onClick={() => onTabChange(TAB_ORDER[currentIndex + 1])}
+        >
+          <span>Berikutnya</span>
+          <ChevronRight size={15} />
+        </button>
+      </div>
+    </>
+  );
+};

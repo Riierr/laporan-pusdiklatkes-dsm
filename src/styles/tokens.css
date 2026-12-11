@@ -1,0 +1,80 @@
+:root {
+  /* Topbar (Crisp Editorial Paper Header with Warm Hairline) */
+  --color-topbar-bg: #ffffff;
+  --color-topbar-bg-2: #fdfcf9;
+  --color-topbar-border: #e6e2da;
+  --color-topbar-ink: #1c1917;
+  --color-topbar-muted: #78716c;
+  --color-topbar-ctrl-bg: #f6f4ef;
+  --color-topbar-ctrl-hover: #edeae2;
+  --color-topbar-ctrl-border: #dedad0;
+
+  /* Studio Surfaces (Bright Warm Daylight Alabaster & Linen Desk) */
+  --color-bg-app: #f7f5f0;
+  --color-bg-surface: #ffffff;
+  --color-bg-elevated: #ffffff;
+  --color-bg-subtle: #f5f3ee;
+  --color-bg-muted: #ebe7de;
+  --color-bg-desk: #efece5;
+  --color-backdrop: rgba(28, 25, 23, 0.34);
+
+  /* UI Ink (Warm Charcoal Hierarchy, WCAG AA >= 4.5:1) */
+  --color-ink-primary: #1c1917;
+  --color-ink-secondary: #44403c;
+  --color-ink-muted: #78716c;
+  --color-ink-inverse: #ffffff;
+
+  /* Primary Accent: Natural Forest Pine (harmonizes cleanly with DSM Green) */
+  --color-accent: #1b5e3f;
+  --color-accent-hover: #144830;
+  --color-accent-ink: #ffffff;
+  --color-accent-text: #164e34;
+  --color-accent-soft: #eef5f0;
+  --color-accent-border: #c5ddd0;
+  --color-accent-ring: rgba(27, 94, 63, 0.14);
+
+  /* Secondary Pairing: Calm Ink Cobalt (harmonizes subtly with DSM Blue) */
+  --color-secondary: #234b8a;
+  --color-secondary-hover: #1b3b6e;
+  --color-secondary-soft: #eef3fa;
+  --color-secondary-border: #cbd7eb;
+
+  /* Semantic */
+  --color-success: #1b5e3f;
+  --color-success-soft: #eef5f0;
+  --color-danger: #b42318;
+  --color-danger-soft: #fef3f2;
+  --color-warning: #a15c07;
+  --color-warning-soft: #fef9c3;
+
+  /* Hairline Borders & Focus */
+  --color-border: #e6e2da;
+  --color-border-strong: #d2ccc0;
+  --color-focus: #1b5e3f;
+
+  /* Formal Document Ink & Paper (Tetap putih bersih & tinta hitam cetak formal) */
+  --doc-ink: #000000;
+  --doc-paper: #ffffff;
+  --doc-placeholder: #4b5563;
+  --doc-table-head: #f3f4f6;
+  --doc-dsm-green: #2e7d32;
+  --doc-dsm-red: #dc2626;
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-serif: 'Times New Roman', Times, Georgia, serif;
+
+  /* Radii & Subtle Physical Paper Shadows */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-xs: 0 1px 2px rgba(28, 25, 23, 0.04);
+  --shadow-sm: 0 1px 3px rgba(28, 25, 23, 0.06), 0 1px 2px rgba(28, 25, 23, 0.04);
+  --shadow-sheet: 0 1px 3px rgba(28, 25, 23, 0.09), 0 10px 28px rgba(28, 25, 23, 0.07);
+  --shadow-drawer: 0 18px 40px rgba(28, 25, 23, 0.16);
+
+  /* Motion */
+  --dur-fast: 140ms;
+  --ease-std: cubic-bezier(0.2, 0, 0, 1);
+}
