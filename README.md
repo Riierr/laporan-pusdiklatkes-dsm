@@ -1,33 +1,30 @@
-# LAPORAN PUSDIKLATKES DARUSSALAM SEPAKAT MANDIRI — Pembuat Laporan Pelaksanaan Kegiatan (Multi-Skill & Dokumentasi PDF/Word)
+# PUSDIKLATKES DARUSSALAM SEPAKAT MANDIRI — Penyusun Dokumen Laporan & Surat Tugas
 
-Aplikasi web untuk menyusun laporan pelaksanaan kegiatan — termasuk laporan pelatihan dengan banyak skill/kegiatan (misal 10 skill kegawatdaruratan) di mana setiap kegiatan memiliki keterangan singkat, status pelaksanaan, serta foto dokumentasi langsung di bawahnya, lalu diekspor ke PDF ukuran A4 dengan pagination otomatis.
+Aplikasi web untuk menyusun **Dokumen Laporan Pelatihan** (format **BTCLS** dan **KKMN**), serta **Surat Tugas Fasilitator**, lengkap dengan pratinjau halaman otomatis (*Times New Roman*, teks hitam formal di atas kertas putih), cetak langsung browser, ekspor **PDF (`.pdf`)**, dan ekspor **Word (`.docx`)**.
+
+## Format Dokumen yang Didukung
+
+1. **Laporan BTCLS (*Basic Trauma Cardiac Life Support*)**
+   - Cover resmi, Kata Pengantar, Daftar Isi/Daftar Tabel/Daftar Lampiran otomatis (penomoran halaman Romawi & Arab), BAB I–VI, Tabel 2.1 Struktur Program BTCLS, pelaksanaan Daring & 10 Skill Station Luring (maksimal **2 foto** per skill station/sesi), Penyekat Lampiran, Tabel Nilai Peserta (termasuk tempel data dari Excel), Berita Acara Serah Terima, serta halaman `-TERIMAKASIH-`.
+2. **Laporan KKMN (*Kewaspadaan Kegawatdaruratan Maternal dan Neonatal*)**
+   - Struktur laporan lengkap identik dengan format BTCLS yang telah disesuaikan dengan kurikulum Ditmutu Nakes Kemenkes RI, narasi BAB I–VI maternal & neonatal, skill station luring KKMN (maksimal **2 foto** per skill station/sesi), serta Berita Acara Serah Terima KKMN.
+3. **Surat Tugas Fasilitator + Jadwal Pelatihan**
+   - Penyusunan surat tugas formal beserta tabel jadwal pengajaran (JPL Teori, Praktik, Jumlah) dan pengesahan tanda tangan.
 
 ## Fitur Utama
 
-1. **Daftar Kegiatan / Skill Terstruktur (Multi-Kegiatan + Foto per Skill):**
-   - Mendukung banyak kegiatan/skill dalam satu laporan (tambah, ubah urutan, hapus).
-   - Tiap skill menampilkan **Nama Kegiatan**, **Keterangan Singkat**, dan **Keterangan Pelaksanaan** (contoh: *Terlaksana tepat waktu*) secara berdampingan, diikuti langsung oleh **Foto Dokumentasi** kegiatan tersebut di bawahnya (mendukung 1 hingga maksimal 3 foto per kegiatan dengan drag & drop, caption, dan pengaturan urutan).
-   - Dilengkapi tombol **Preset 10 Skill** (*Bantuan Hidup Dasar*, *Triase*, *Resusitasi Cairan*, *Bantuan Hidup Dasar Bayi dan Anak*, *Airways & Breathing Management*, *Initial Assessment*, *Bidai*, *Transport dan Evakuasi*, plus 2 slot tambahan yang bisa disesuaikan).
-2. **Pagination A4 Otomatis Anti-Terpotong:**
-   - Pratinjau otomatis membagi halaman A4 berdasarkan tinggi tiap blok kegiatan sehingga kartu skill dan foto tidak pernah terpotong di batas halaman.
-3. **Format Laporan Formal (Teks Hitam) & 4 Ukuran Kertas:**
-   - Tata letak formal dengan font serif (*Times New Roman*) dan seluruh tulisan berwarna hitam (`#000000`), tersedia mode **Formal Standar** dan **Formal Ringkas**, lengkap dengan upload logo instansi dan gambar tanda tangan.
-   - Pilihan ukuran kertas: **A4 (210 × 297 mm)**, **F4 / Folio (215 × 330 mm)**, **Letter (216 × 279 mm)**, dan **Legal (216 × 356 mm)** yang otomatis menyesuaikan pratinjau, pagination, cetak, PDF, dan Word.
-4. **Penyimpanan Draft Otomatis (`localStorage`):**
-   - Mendukung banyak draft sekaligus dengan auto-save dan kompresi gambar otomatis.
-5. **Pilihan Ekspor PDF, Word (`.docx`), & Cetak:**
-   - **Format PDF (`.pdf`):** Menghasilkan file PDF rapi sesuai ukuran kertas yang dipilih.
-   - **Format Word (`.docx`):** Menghasilkan file Microsoft Word asli lengkap dengan kop, tabel rincian skill, dan foto dokumentasi di bawah masing-masing kegiatan.
-   - **Cetak:** Dukungan `@media print` untuk cetak fisik atau simpan PDF vektor lewat dialog cetak browser.
+- **4 Pilihan Ukuran Kertas:** A4 (210 × 297 mm), F4/Folio (215 × 330 mm), Letter (216 × 279 mm), dan Legal (216 × 356 mm).
+- **Ekspor Fleksibel:** Cetak langsung (`@media print`), unduh **PDF (`.pdf`)**, dan unduh **Microsoft Word (`.docx`)**.
+- **Penyimpanan Draft Otomatis (`localStorage`):** Mendukung banyak draft dengan kompresi gambar otomatis di browser.
 
-## Menjalankan Secara Lokal
+## Menjalankan Secara Lokal & Build Produksi
 
 ```bash
 npm install
 npm run dev
 ```
 
-Untuk build produksi:
+Untuk build produksi (siap deploy di Vercel dengan Output Directory `dist`):
 
 ```bash
 npm run build
