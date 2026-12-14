@@ -1240,7 +1240,10 @@ textarea {
 /* Rundown Table inside Document */
 .doc-rundown-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-top: 1px solid var(--doc-ink);
+  border-left: 1px solid var(--doc-ink);
   margin-top: 8px;
   font-size: 12.2px;
   color: var(--doc-ink);
@@ -1248,7 +1251,8 @@ textarea {
 
 .doc-rundown-table th,
 .doc-rundown-table td {
-  border: 1px solid var(--doc-ink);
+  border-right: 1px solid var(--doc-ink);
+  border-bottom: 1px solid var(--doc-ink);
   padding: 8px;
   text-align: left;
   vertical-align: top;
@@ -1279,6 +1283,10 @@ textarea {
   grid-template-columns: 175px minmax(0, 1fr) 155px;
   background-color: var(--doc-paper);
   border-bottom: 1px solid var(--doc-ink);
+}
+
+.doc-skill-row:last-child {
+  border-bottom: none;
 }
 
 .doc-skill-row > div {
@@ -1839,7 +1847,7 @@ textarea {
 }
 
 .st-sheet {
-  padding: 14px 48px 32px;
+  padding: 20px 48px 26px;
   font-family: var(--font-serif);
   color: var(--doc-ink);
   overflow: hidden;
@@ -1912,7 +1920,10 @@ textarea {
 
 .st-assign-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-top: 1px solid var(--doc-ink);
+  border-left: 1px solid var(--doc-ink);
   margin: 4px 0 16px;
   font-size: 12.5px;
   color: var(--doc-ink);
@@ -1920,7 +1931,8 @@ textarea {
 
 .st-assign-table th,
 .st-assign-table td {
-  border: 1px solid var(--doc-ink);
+  border-right: 1px solid var(--doc-ink);
+  border-bottom: 1px solid var(--doc-ink);
   padding: 8px;
   color: var(--doc-ink);
   vertical-align: middle;
@@ -2023,13 +2035,13 @@ textarea {
 .st-footer {
   margin-top: auto;
   padding-top: 8px;
-  border-top: 2px solid var(--doc-ink);
+  border-top: 1.5px solid var(--doc-ink);
   text-align: center;
-  font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-family: 'Calibri', 'Arial', var(--font-sans);
+  font-size: 10px;
   font-weight: 700;
   color: var(--doc-ink);
-  line-height: 1.4;
+  line-height: 1.38;
   flex-shrink: 0;
 }
 
@@ -2057,7 +2069,10 @@ textarea {
 
 .st-sched-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-top: 1px solid var(--doc-ink);
+  border-left: 1px solid var(--doc-ink);
   table-layout: fixed;
   font-size: 11px;
   color: var(--doc-ink);
@@ -2068,7 +2083,8 @@ textarea {
 
 .st-sched-table th,
 .st-sched-table td {
-  border: 1px solid var(--doc-ink);
+  border-right: 1px solid var(--doc-ink);
+  border-bottom: 1px solid var(--doc-ink);
   padding: 4px 8px;
   vertical-align: top;
   color: var(--doc-ink);
@@ -2441,7 +2457,7 @@ textarea {
   align-items: center;
   justify-content: space-between;
   padding-top: 6px;
-  border-top: 1px solid #9ca3af;
+  border-top: 1px solid var(--doc-ink);
   font-family: var(--font-sans);
   font-size: 10.5px;
   color: var(--doc-ink);
@@ -2620,14 +2636,18 @@ textarea {
 
 .btcls-cur-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-top: 1px solid var(--doc-ink);
+  border-left: 1px solid var(--doc-ink);
   font-size: 11.5px;
   color: var(--doc-ink);
 }
 
 .btcls-cur-table th,
 .btcls-cur-table td {
-  border: 1px solid var(--doc-ink);
+  border-right: 1px solid var(--doc-ink);
+  border-bottom: 1px solid var(--doc-ink);
   padding: 3px 6px;
   vertical-align: middle;
   color: var(--doc-ink);
@@ -2645,7 +2665,10 @@ textarea {
 /* Tabel 2-Kolom DOKUMENTASI | KETERANGAN (BAB III) */
 .btcls-ses-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-top: 1px solid var(--doc-ink);
+  border-left: 1px solid var(--doc-ink);
   table-layout: fixed;
   margin-bottom: 10px;
   font-size: 12px;
@@ -2658,7 +2681,8 @@ textarea {
 
 .btcls-ses-table th,
 .btcls-ses-table td {
-  border: 1px solid var(--doc-ink);
+  border-right: 1px solid var(--doc-ink);
+  border-bottom: 1px solid var(--doc-ink);
   color: var(--doc-ink);
   vertical-align: top;
 }
@@ -2861,11 +2885,15 @@ textarea {
 
 .btcls-div-photo-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-top: 1px solid var(--doc-ink);
+  border-left: 1px solid var(--doc-ink);
 }
 
 .btcls-div-photo-td {
-  border: 1px solid var(--doc-ink);
+  border-right: 1px solid var(--doc-ink);
+  border-bottom: 1px solid var(--doc-ink);
   padding: 8px;
   text-align: center;
   height: 410px;
@@ -2878,7 +2906,8 @@ textarea {
 }
 
 .btcls-div-photo-cap {
-  border: 1px solid var(--doc-ink);
+  border-right: 1px solid var(--doc-ink);
+  border-bottom: 1px solid var(--doc-ink);
   padding: 4px 8px;
   text-align: center;
   font-weight: 700;
@@ -2888,14 +2917,18 @@ textarea {
 /* Tabel Nilai Peserta */
 .btcls-score-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-top: 1px solid var(--doc-ink);
+  border-left: 1px solid var(--doc-ink);
   font-size: 11px;
   color: var(--doc-ink);
 }
 
 .btcls-score-table th,
 .btcls-score-table td {
-  border: 1px solid var(--doc-ink);
+  border-right: 1px solid var(--doc-ink);
+  border-bottom: 1px solid var(--doc-ink);
   padding: 4px 5px;
   vertical-align: middle;
   color: var(--doc-ink);
@@ -2909,7 +2942,7 @@ textarea {
 /* Berita Acara Serah Terima */
 .btcls-ba-kop {
   text-align: center;
-  border-bottom: 3px solid var(--doc-ink);
+  border-bottom: 2px solid var(--doc-ink);
   padding-bottom: 8px;
   margin-bottom: 18px;
 }
@@ -3057,4 +3090,83 @@ textarea {
 .fasil-combobox-option.is-selected {
   font-weight: 600;
   color: var(--color-accent);
+}
+
+/* Date + Calendar Popover Picker */
+.date-picker-popover {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 45;
+  min-width: 300px;
+  max-width: min(350px, calc(100vw - 40px));
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.date-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-ink-primary);
+}
+
+.date-picker-row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) 74px auto;
+  gap: 5px;
+  align-items: center;
+}
+
+.date-picker-select {
+  height: 32px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-elevated);
+  color: var(--color-ink-primary);
+  padding: 0 6px;
+  font-size: 12.5px;
+}
+
+.date-picker-select:focus,
+.date-picker-native:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent-ring);
+  outline: none;
+}
+
+.date-picker-native {
+  width: 34px;
+  height: 32px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-subtle);
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.date-picker-range-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--color-ink-secondary);
+  cursor: pointer;
+}
+
+.date-picker-sub {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  margin-bottom: 3px;
 }

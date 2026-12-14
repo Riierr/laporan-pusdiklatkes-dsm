@@ -425,7 +425,7 @@ export async function exportReportToWord(
     layout: TableLayoutType.FIXED,
     borders: {
       ...NO_BORDERS,
-      top: { style: BorderStyle.SINGLE, size: 6, color: '9CA3AF' },
+      top: { style: BorderStyle.SINGLE, size: 6, color: INK_BLACK },
     },
     rows: [
       new TableRow({
@@ -1628,16 +1628,32 @@ async function exportSuratTugasToWord(
         children: [
           new TableCell({
             width: { size: printableWidthTwips, type: WidthType.DXA },
-            margins: { top: 70, bottom: 20, left: 20, right: 20 },
+            margins: { top: 80, bottom: 10, left: 0, right: 0 },
             children: [
               new Paragraph({
                 alignment: AlignmentType.CENTER,
                 spacing: { after: 20 },
-                children: [makeRun(data.kopAlamat, { bold: true, sizePt: 9 })],
+                children: [
+                  new TextRun({
+                    text: data.kopAlamat,
+                    font: 'Calibri',
+                    bold: true,
+                    size: 18,
+                    color: INK_BLACK,
+                  }),
+                ],
               }),
               new Paragraph({
                 alignment: AlignmentType.CENTER,
-                children: [makeRun(data.kopKontak, { bold: true, sizePt: 9 })],
+                children: [
+                  new TextRun({
+                    text: data.kopKontak,
+                    font: 'Calibri',
+                    bold: true,
+                    size: 18,
+                    color: INK_BLACK,
+                  }),
+                ],
               }),
             ],
           }),
@@ -2359,12 +2375,12 @@ async function exportSuratTugasToWord(
               height: mmToTwip(paper.heightMm),
             },
             margin: {
-              top: mmToTwip(32),
+              top: mmToTwip(34),
               right: mmToTwip(marginXmm),
-              bottom: mmToTwip(26),
+              bottom: mmToTwip(22),
               left: mmToTwip(marginXmm),
               header: mmToTwip(5),
-              footer: mmToTwip(10),
+              footer: mmToTwip(7),
             },
           },
         },

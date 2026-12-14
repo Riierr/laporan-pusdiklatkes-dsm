@@ -12,6 +12,19 @@ function sanitizeFileName(raw: string): string {
   return cleaned || 'Laporan_Pelaksanaan_Kegiatan';
 }
 
+function addCanvasPage(
+  pdf: jsPDF,
+  canvas: HTMLCanvasElement,
+  pageWidthMm: number,
+  pageHeightMm: number,
+  isFirstPage: boolean
+): void {
+  if (!isFirstPage) pdf.addPage([pageWidthMm, pageHeightMm], 'portrait');
+  const imgData = canvas.toDataURL('image/png');
+  const renderedHeightMm = Math.min(pageHeightMm, (canvas.height * pageWidthMm) / canvas.width);
+  pdf.addImage(imgData, 'PNG', 0, 0, pageWidthMm, renderedHeightMm, undefined, 'FAST');
+}
+
 export async function exportReportToPdf(
   containerEl: HTMLElement,
   reportTitle: string,
@@ -21,6 +34,10 @@ export async function exportReportToPdf(
   const sheets = Array.from(containerEl.querySelectorAll<HTMLElement>('.a4-sheet'));
   if (sheets.length === 0) {
     throw new Error('Tidak ada halaman pratinjau yang dapat diekspor.');
+  }
+
+  if (document.fonts?.ready) {
+    await document.fonts.ready;
   }
 
   const paper = getPaperSpec(paperSize);
@@ -41,15 +58,16 @@ export async function exportReportToPdf(
     const sheet = sheets[i];
 
     const canvas = await html2canvas(sheet, {
-      scale: 2,
+      scale: 3,
       useCORS: true,
       backgroundColor: '#ffffff',
       logging: false,
-      windowWidth: 1200,
+      windowWidth: 1440,
       onclone: (clonedDoc) => {
         const wrappers = clonedDoc.querySelectorAll<HTMLElement>('.preview-zoom-wrapper');
         wrappers.forEach((el) => {
           el.style.transform = 'none';
+          el.style.marginBottom = '0';
           el.style.width = `${paper.widthPx}px`;
         });
         const clonedSheets = clonedDoc.querySelectorAll<HTMLElement>('.a4-sheet');
@@ -63,12 +81,8 @@ export async function exportReportToPdf(
     const pageHeightPx = Math.floor((canvas.width * pageHeightMm) / pageWidthMm);
 
     if (canvas.height <= pageHeightPx + 10) {
-      if (!isFirstPdfPage) pdf.addPage([pageWidthMm, pageHeightMm], 'portrait');
+      addCanvasPage(pdf, canvas, pageWidthMm, pageHeightMm, isFirstPdfPage);
       isFirstPdfPage = false;
-
-      const imgData = canvas.toDataURL('image/jpeg', 0.94);
-      const renderedHeightMm = Math.min(pageHeightMm, (canvas.height * pageWidthMm) / canvas.width);
-      pdf.addImage(imgData, 'JPEG', 0, 0, pageWidthMm, renderedHeightMm, undefined, 'FAST');
     } else {
       let offsetY = 0;
       while (offsetY < canvas.height) {
@@ -94,12 +108,8 @@ export async function exportReportToPdf(
           );
         }
 
-        if (!isFirstPdfPage) pdf.addPage([pageWidthMm, pageHeightMm], 'portrait');
+        addCanvasPage(pdf, sliceCanvas, pageWidthMm, pageHeightMm, isFirstPdfPage);
         isFirstPdfPage = false;
-
-        const sliceImg = sliceCanvas.toDataURL('image/jpeg', 0.94);
-        const sliceMmHeight = (sliceHeight * pageWidthMm) / canvas.width;
-        pdf.addImage(sliceImg, 'JPEG', 0, 0, pageWidthMm, sliceMmHeight, undefined, 'FAST');
 
         offsetY += pageHeightPx;
       }
