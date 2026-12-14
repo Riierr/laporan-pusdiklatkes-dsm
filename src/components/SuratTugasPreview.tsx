@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import kopSuratDsmDataUrl from '../assets/kop-surat-dsm.png?inline';
 import { ScheduleDay, ScheduleSessionRow, SuratTugasData } from '../types/report';
 import { PaperSpec } from '../utils/paperSizes';
 import { formatJplNumber, sumAllDaysJpl, sumDayJpl } from '../utils/suratTugasPreset';
@@ -136,21 +137,16 @@ export const SuratTugasPreview: React.FC<SuratTugasPreviewProps> = ({
 
   const renderKop = () => (
     <header className="st-kop">
-      <div className="st-kop-logo-col">
-        {data.kopLogoDataUrl && (
-          <img src={data.kopLogoDataUrl} alt="Logo DSM" className="st-kop-logo" />
-        )}
-      </div>
-      <div className="st-kop-center">
-        <h2 className="st-kop-org">{data.kopNamaPerusahaan}</h2>
-        <p className="st-kop-tagline">{data.kopTagline}</p>
-        <p className="st-kop-legal">{data.kopAktaNotaris}</p>
-        <p className="st-kop-legal">{data.kopMenkumham}</p>
-      </div>
-      <div className="st-kop-npwp">
-        <p>NPWP :</p>
-        <p>{data.kopNpwp}</p>
-      </div>
+      <img
+        src={data.kopImageDataUrl || kopSuratDsmDataUrl}
+        alt={data.kopNamaPerusahaan || 'Kop Surat PT. Darussalam Sepakat Mandiri'}
+        className="st-kop-banner-img"
+        onError={(e) => {
+          if (e.currentTarget.src !== kopSuratDsmDataUrl) {
+            e.currentTarget.src = kopSuratDsmDataUrl;
+          }
+        }}
+      />
     </header>
   );
 

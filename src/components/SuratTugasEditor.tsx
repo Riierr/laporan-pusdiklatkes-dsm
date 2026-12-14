@@ -21,11 +21,158 @@ import {
   SuratTugasAssignee,
   SuratTugasData,
 } from '../types/report';
+import kopSuratDsmDataUrl from '../assets/kop-surat-dsm.png?inline';
 import { compressImageFile, isAcceptedImageFile } from '../utils/image';
 import { generateId } from '../utils/sampleData';
 import { formatJplNumber, sumDayJpl } from '../utils/suratTugasPreset';
 
 export type SuratTugasTab = 'kop-surat' | 'petugas' | 'jadwal' | 'pengesahan';
+
+const FASILITATOR_OPTIONS = [
+  'ZUHERI ILYAS',
+  'AZHARI',
+  'ZOE HAFIQI A SAMAN',
+  'DEDI SATRIA',
+  'IQLIMA SARI',
+  'MUHARRIR RAJUDDIN',
+  'MUHAMMAD SYUKRAN',
+  'EMIL NASHAR',
+  'SATRIA DARMA PUTRA',
+  'YUSWAR TECKONG',
+  'FEANDI PUTERA',
+  'CUT ROSNAWATI',
+  'T. MURSALAT',
+] as const;
+
+interface FacilitatorSelectInputProps {
+  id?: string;
+  value: string;
+  onChange: (next: string) => void;
+  placeholder?: string;
+}
+
+const FacilitatorSelectInput: React.FC<FacilitatorSelectInputProps> = ({
+  id,
+  value,
+  onChange,
+  placeholder,
+}) => {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [open, setOpen] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  const query = showAll ? '' : value.trim().toLowerCase();
+  const filtered = query
+    ? FASILITATOR_OPTIONS.filter((name) => name.toLowerCase().includes(query))
+    : [...FASILITATOR_OPTIONS];
+  const safeIdx = Math.min(activeIdx, Math.max(filtered.length - 1, 0));
+
+  const selectOption = (name: string) => {
+    onChange(name);
+    setOpen(false);
+    setShowAll(false);
+  };
+
+  return (
+    <div className="fasil-combobox">
+      <input
+        ref={inputRef}
+        id={id}
+        type="text"
+        className="input"
+        role="combobox"
+        aria-expanded={open && filtered.length > 0}
+        aria-autocomplete="list"
+        value={value}
+        onFocus={() => {
+          setOpen(true);
+          setShowAll(true);
+          setActiveIdx(0);
+        }}
+        onBlur={() => {
+          setOpen(false);
+          setShowAll(false);
+        }}
+        onChange={(e) => {
+          onChange(e.target.value);
+          setShowAll(false);
+          setOpen(true);
+          setActiveIdx(0);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (!open) {
+              setOpen(true);
+              setShowAll(true);
+              setActiveIdx(0);
+            } else if (filtered.length > 0) {
+              setActiveIdx((safeIdx + 1) % filtered.length);
+            }
+          } else if (e.key === 'ArrowUp' && open && filtered.length > 0) {
+            e.preventDefault();
+            setActiveIdx((safeIdx - 1 + filtered.length) % filtered.length);
+          } else if (e.key === 'Enter' && open && filtered[safeIdx]) {
+            e.preventDefault();
+            selectOption(filtered[safeIdx]);
+          } else if (e.key === 'Escape' && open) {
+            e.preventDefault();
+            setOpen(false);
+          }
+        }}
+        placeholder={placeholder}
+      />
+      <button
+        type="button"
+        className="fasil-combobox-toggle"
+        tabIndex={-1}
+        aria-label="Pilih nama fasilitator"
+        onMouseDown={(e) => {
+          e.preventDefault();
+          if (document.activeElement !== inputRef.current) {
+            inputRef.current?.focus();
+            setOpen(true);
+            setShowAll(true);
+            setActiveIdx(0);
+          } else {
+            setOpen((prev) => {
+              const next = !prev;
+              if (next) {
+                setShowAll(true);
+                setActiveIdx(0);
+              }
+              return next;
+            });
+          }
+        }}
+      >
+        ▾
+      </button>
+      {open && filtered.length > 0 && (
+        <div className="fasil-combobox-menu" role="listbox">
+          {filtered.map((name, idx) => (
+            <button
+              key={name}
+              type="button"
+              role="option"
+              aria-selected={value.trim().toUpperCase() === name}
+              className={`fasil-combobox-option${idx === safeIdx ? ' is-active' : ''}${
+                value.trim().toUpperCase() === name ? ' is-selected' : ''
+              }`}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                selectOption(name);
+              }}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 interface SuratTugasEditorProps {
   data: SuratTugasData;
@@ -56,7 +203,8 @@ export const SuratTugasEditor: React.FC<SuratTugasEditorProps> = ({
 
   const handleImageUpload = async (
     file: File | undefined,
-    onLoaded: (dataUrl: string) => void
+    onLoaded: (dataUrl: string) => void,
+    dims: { maxWidth?: number; maxHeight?: number } = {}
   ) => {
     if (!file) return;
     if (!isAcceptedImageFile(file)) {
@@ -65,8 +213,8 @@ export const SuratTugasEditor: React.FC<SuratTugasEditorProps> = ({
     }
     try {
       const { dataUrl } = await compressImageFile(file, {
-        maxWidth: 600,
-        maxHeight: 400,
+        maxWidth: dims.maxWidth ?? 600,
+        maxHeight: dims.maxHeight ?? 400,
         quality: 0.9,
         preservePng: true,
       });
@@ -257,23 +405,33 @@ export const SuratTugasEditor: React.FC<SuratTugasEditorProps> = ({
             <h2 className="editor-section-title">Kop Surat &amp; Isi Surat Tugas</h2>
 
             <div className="field">
-              <span className="field-label">Logo Kop Surat (Kubus SM)</span>
+              <span className="field-label">Gambar Kop Surat (Header)</span>
+              <div
+                style={{
+                  border: '1px solid var(--color-border)',
+                  borderRadius: 'var(--radius-sm)',
+                  background: '#fff',
+                  padding: 6,
+                  marginBottom: 8,
+                }}
+              >
+                <img
+                  src={data.kopImageDataUrl || kopSuratDsmDataUrl}
+                  alt="Preview kop surat"
+                  style={{ width: '100%', height: 'auto', display: 'block' }}
+                />
+              </div>
               <div className="inline-upload-row">
-                <div className="thumb-box">
-                  {data.kopLogoDataUrl ? (
-                    <img src={data.kopLogoDataUrl} alt="Logo kop surat" />
-                  ) : (
-                    <Building2 size={20} style={{ color: 'var(--color-ink-muted)' }} />
-                  )}
-                </div>
                 <input
                   ref={logoInputRef}
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   hidden
                   onChange={(e) => {
-                    void handleImageUpload(e.target.files?.[0], (url) =>
-                      onChange({ kopLogoDataUrl: url })
+                    void handleImageUpload(
+                      e.target.files?.[0],
+                      (url) => onChange({ kopImageDataUrl: url }),
+                      { maxWidth: 1400, maxHeight: 500 }
                     );
                     e.target.value = '';
                   }}
@@ -284,84 +442,18 @@ export const SuratTugasEditor: React.FC<SuratTugasEditorProps> = ({
                   onClick={() => logoInputRef.current?.click()}
                 >
                   <Upload size={14} />
-                  <span>Ganti Logo</span>
+                  <span>Ganti Gambar Kop</span>
                 </button>
-                {data.kopLogoDataUrl && (
+                {data.kopImageDataUrl && data.kopImageDataUrl !== kopSuratDsmDataUrl && (
                   <button
                     type="button"
                     className="btn btn-sm btn-danger-ghost"
-                    onClick={() => onChange({ kopLogoDataUrl: '' })}
+                    onClick={() => onChange({ kopImageDataUrl: kopSuratDsmDataUrl })}
                   >
-                    Hapus
+                    Reset Default
                   </button>
                 )}
               </div>
-            </div>
-
-            <div className="field">
-              <label className="field-label" htmlFor="st-kop-nama">
-                Nama Perusahaan / Lembaga
-              </label>
-              <input
-                id="st-kop-nama"
-                type="text"
-                className="input"
-                value={data.kopNamaPerusahaan}
-                onChange={(e) => onChange({ kopNamaPerusahaan: e.target.value })}
-              />
-            </div>
-
-            <div className="field-grid" style={{ marginBottom: 16 }}>
-              <div className="field">
-                <label className="field-label" htmlFor="st-kop-tagline">
-                  Tagline
-                </label>
-                <input
-                  id="st-kop-tagline"
-                  type="text"
-                  className="input"
-                  value={data.kopTagline}
-                  onChange={(e) => onChange({ kopTagline: e.target.value })}
-                />
-              </div>
-              <div className="field">
-                <label className="field-label" htmlFor="st-kop-npwp">
-                  NPWP
-                </label>
-                <input
-                  id="st-kop-npwp"
-                  type="text"
-                  className="input"
-                  value={data.kopNpwp}
-                  onChange={(e) => onChange({ kopNpwp: e.target.value })}
-                />
-              </div>
-            </div>
-
-            <div className="field">
-              <label className="field-label" htmlFor="st-kop-akta">
-                Akta Notaris
-              </label>
-              <input
-                id="st-kop-akta"
-                type="text"
-                className="input"
-                value={data.kopAktaNotaris}
-                onChange={(e) => onChange({ kopAktaNotaris: e.target.value })}
-              />
-            </div>
-
-            <div className="field">
-              <label className="field-label" htmlFor="st-kop-sk">
-                Keputusan Menkumham RI
-              </label>
-              <input
-                id="st-kop-sk"
-                type="text"
-                className="input"
-                value={data.kopMenkumham}
-                onChange={(e) => onChange({ kopMenkumham: e.target.value })}
-              />
             </div>
 
             <div className="field">
@@ -554,15 +646,11 @@ export const SuratTugasEditor: React.FC<SuratTugasEditorProps> = ({
                       <label className="field-hint" htmlFor={`as-nama-${person.id}`}>
                         Nama
                       </label>
-                      <input
+                      <FacilitatorSelectInput
                         id={`as-nama-${person.id}`}
-                        type="text"
-                        className="input"
                         value={person.nama}
-                        onChange={(e) =>
-                          updateAssignee(person.id, { nama: e.target.value })
-                        }
-                        placeholder="Nama lengkap"
+                        onChange={(nama) => updateAssignee(person.id, { nama })}
+                        placeholder="Ketik beberapa huruf / pilih fasilitator..."
                       />
                     </div>
                     <div className="field">
@@ -849,13 +937,11 @@ export const SuratTugasEditor: React.FC<SuratTugasEditorProps> = ({
                                       }
                                       placeholder="07.30 – 08.00"
                                     />
-                                    <input
-                                      type="text"
-                                      className="input"
+                                    <FacilitatorSelectInput
                                       value={ses.fasilitator}
-                                      onChange={(e) =>
+                                      onChange={(fasilitator) =>
                                         updateSession(day.id, ses.id, {
-                                          fasilitator: e.target.value,
+                                          fasilitator,
                                         })
                                       }
                                       placeholder="Pelatih / Fasilitator"

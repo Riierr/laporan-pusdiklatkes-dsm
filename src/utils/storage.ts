@@ -45,6 +45,21 @@ function normalizeDraft(raw: Partial<ActivityReport>): ActivityReport {
       ? {
           ...defaultSurat,
           ...rawSurat,
+          kopLogoDataUrl:
+            typeof rawSurat.kopLogoDataUrl === 'string' &&
+            rawSurat.kopLogoDataUrl.startsWith('data:')
+              ? rawSurat.kopLogoDataUrl
+              : defaultSurat.kopLogoDataUrl,
+          kopImageDataUrl:
+            typeof rawSurat.kopImageDataUrl === 'string' &&
+            rawSurat.kopImageDataUrl.startsWith('data:')
+              ? rawSurat.kopImageDataUrl
+              : defaultSurat.kopImageDataUrl,
+          watermarkDataUrl:
+            typeof rawSurat.watermarkDataUrl === 'string' &&
+            rawSurat.watermarkDataUrl.startsWith('data:')
+              ? rawSurat.watermarkDataUrl
+              : defaultSurat.watermarkDataUrl,
           assignees: Array.isArray(rawSurat.assignees)
             ? rawSurat.assignees
             : defaultSurat.assignees,

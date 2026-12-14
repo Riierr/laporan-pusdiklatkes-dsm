@@ -103,21 +103,21 @@ export function App() {
     const merged: ActivityReport =
       activeReport.docType === 'laporan-kkmn'
         ? {
-            ...sample,
-            trainingReport: activeReport.trainingReport,
-            suratTugas: activeReport.suratTugas,
-          }
+          ...sample,
+          trainingReport: activeReport.trainingReport,
+          suratTugas: activeReport.suratTugas,
+        }
         : activeReport.docType === 'laporan-kegiatan'
           ? {
-              ...sample,
-              kkmnReport: activeReport.kkmnReport,
-              suratTugas: activeReport.suratTugas,
-            }
+            ...sample,
+            kkmnReport: activeReport.kkmnReport,
+            suratTugas: activeReport.suratTugas,
+          }
           : {
-              ...sample,
-              trainingReport: activeReport.trainingReport,
-              kkmnReport: activeReport.kkmnReport,
-            };
+            ...sample,
+            trainingReport: activeReport.trainingReport,
+            kkmnReport: activeReport.kkmnReport,
+          };
     setDrafts((prev) => prev.map((d) => (d.id === activeReport.id ? merged : d)));
     setBanner(null);
   };
@@ -174,8 +174,8 @@ export function App() {
       activeReport.docType === 'surat-tugas-fasil'
         ? `Surat_Tugas_${activeReport.suratTugas.nomorSurat || 'Fasil'}`
         : getActiveTrainingReport(activeReport).coverJudulPelatihan ||
-          activeReport.judulKegiatan ||
-          'Dokumen_Laporan_Pelatihan';
+        activeReport.judulKegiatan ||
+        'Dokumen_Laporan_Pelatihan';
     try {
       if (format === 'word') {
         await exportReportToWord(activeReport, (statusText) => {
@@ -251,9 +251,8 @@ export function App() {
 
       <main className="workspace">
         <div
-          className={`workspace-col${
-            mobilePane === 'preview' ? ' pane-hidden-mobile' : ''
-          }`}
+          className={`workspace-col${mobilePane === 'preview' ? ' pane-hidden-mobile' : ''
+            }`}
         >
           <EditorPanel
             report={activeReport}
@@ -275,9 +274,8 @@ export function App() {
         </div>
 
         <div
-          className={`workspace-col${
-            mobilePane === 'editor' ? ' pane-hidden-mobile' : ''
-          }`}
+          className={`workspace-col${mobilePane === 'editor' ? ' pane-hidden-mobile' : ''
+            }`}
         >
           <ReportPreview
             report={activeReport}

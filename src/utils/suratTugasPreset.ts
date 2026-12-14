@@ -1,3 +1,4 @@
+import kopSuratDsmDataUrl from '../assets/kop-surat-dsm.png?inline';
 import logoDsmCubeDataUrl from '../assets/logo-dsm-cube.png?inline';
 import logoDsmFullDataUrl from '../assets/logo-dsm.png?inline';
 import { ScheduleDay, SuratTugasData } from '../types/report';
@@ -229,6 +230,7 @@ export function createDefaultSuratTugasData(): SuratTugasData {
     kopAlamat: 'Alamat : Dusun A Blok. 00 No. 00 Desa Batuphat Timur, Muara Satu Kota Lhokseumawe, Aceh 24353',
     kopKontak: 'Telp/HP : 085373330907, Email : darussalammandiri01@gmail.com',
     kopLogoDataUrl: logoDsmCubeDataUrl,
+    kopImageDataUrl: kopSuratDsmDataUrl,
     watermarkDataUrl: logoDsmFullDataUrl,
     tampilkanWatermark: true,
 

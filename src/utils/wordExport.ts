@@ -27,6 +27,7 @@ import {
   MAX_PHOTOS_PER_SKILL,
   TrainingSessionItem,
 } from '../types/report';
+import kopSuratDsmDataUrl from '../assets/kop-surat-dsm.png?inline';
 import { getPaperSpec } from './paperSizes';
 import { getActiveTrainingReport, sumCurriculumByCategory } from './reportPreset';
 import { formatJplNumber, sumAllDaysJpl, sumDayJpl } from './suratTugasPreset';
@@ -1585,105 +1586,34 @@ async function exportSuratTugasToWord(
   const printableWidthMm = paper.widthMm - marginXmm * 2;
   const printableWidthTwips = mmToTwip(printableWidthMm);
 
-  const logoDecoded = await decodeImageForDocx(data.kopLogoDataUrl);
+  const kopBannerDecoded = await decodeImageForDocx(
+    data.kopImageDataUrl || kopSuratDsmDataUrl
+  );
   const stampDecoded = await decodeImageForDocx(data.stempelDataUrl);
   const ttdDecoded = await decodeImageForDocx(data.ttdDataUrl);
 
-  // Repeated Header (Kop Surat PT. DSM)
-  const logoColW = mmToTwip(22);
-  const npwpColW = mmToTwip(42);
-  const centerColW = printableWidthTwips - logoColW - npwpColW;
-
-  const headerTable = new Table({
-    width: { size: printableWidthTwips, type: WidthType.DXA },
-    layout: TableLayoutType.FIXED,
-    borders: {
-      ...NO_BORDERS,
-      bottom: { style: BorderStyle.SINGLE, size: 18, color: INK_BLACK },
-    },
-    rows: [
-      new TableRow({
-        children: [
-          new TableCell({
-            width: { size: logoColW, type: WidthType.DXA },
-            verticalAlign: VerticalAlign.CENTER,
-            margins: { top: 20, bottom: 80, left: 20, right: 40 },
-            children: logoDecoded
-              ? [
-                  new Paragraph({
-                    alignment: AlignmentType.CENTER,
-                    children: [
-                      new ImageRun({
-                        type: logoDecoded.type,
-                        data: logoDecoded.bytes,
-                        transformation: fitSize(logoDecoded.width, logoDecoded.height, 56, 56),
-                      }),
-                    ],
-                  }),
-                ]
-              : [new Paragraph('')],
-          }),
-          new TableCell({
-            width: { size: centerColW, type: WidthType.DXA },
-            verticalAlign: VerticalAlign.CENTER,
-            margins: { top: 20, bottom: 80, left: 40, right: 40 },
-            children: [
-              new Paragraph({
-                alignment: AlignmentType.CENTER,
-                spacing: { after: 20 },
-                children: [
-                  new TextRun({
-                    text: data.kopNamaPerusahaan,
-                    font: FONT_FAMILY,
-                    bold: true,
-                    size: 26,
-                    color: '2E7D32',
-                  }),
-                ],
-              }),
-              new Paragraph({
-                alignment: AlignmentType.CENTER,
-                spacing: { after: 20 },
-                children: [
-                  new TextRun({
-                    text: data.kopTagline,
-                    font: FONT_FAMILY,
-                    bold: true,
-                    italics: true,
-                    size: 20,
-                    color: '2E7D32',
-                  }),
-                ],
-              }),
-              new Paragraph({
-                alignment: AlignmentType.CENTER,
-                spacing: { after: 15 },
-                children: [makeRun(data.kopAktaNotaris, { bold: true, sizePt: 9 })],
-              }),
-              new Paragraph({
-                alignment: AlignmentType.CENTER,
-                children: [makeRun(data.kopMenkumham, { bold: true, sizePt: 9 })],
-              }),
-            ],
-          }),
-          new TableCell({
-            width: { size: npwpColW, type: WidthType.DXA },
-            verticalAlign: VerticalAlign.CENTER,
-            margins: { top: 20, bottom: 80, left: 40, right: 20 },
-            children: [
-              new Paragraph({
-                spacing: { after: 15 },
-                children: [makeRun('NPWP :', { bold: true, sizePt: 9 })],
-              }),
-              new Paragraph({
-                children: [makeRun(data.kopNpwp, { bold: true, sizePt: 9 })],
-              }),
-            ],
-          }),
-        ],
-      }),
-    ],
-  });
+  // Repeated Header (Kop Surat image banner)
+  const printableWidthPx = Math.round(printableWidthMm * (96 / 25.4));
+  const headerChildren = kopBannerDecoded
+    ? [
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 80 },
+          children: [
+            new ImageRun({
+              type: kopBannerDecoded.type,
+              data: kopBannerDecoded.bytes,
+              transformation: fitSize(
+                kopBannerDecoded.width,
+                kopBannerDecoded.height,
+                printableWidthPx,
+                160
+              ),
+            }),
+          ],
+        }),
+      ]
+    : [new Paragraph('')];
 
   // Repeated Footer (Alamat & Kontak)
   const footerTable = new Table({
@@ -2439,7 +2369,7 @@ async function exportSuratTugasToWord(
           },
         },
         headers: {
-          default: new Header({ children: [headerTable] }),
+          default: new Header({ children: headerChildren }),
         },
         footers: {
           default: new Footer({ children: [footerTable] }),

@@ -269,6 +269,7 @@ export interface SuratTugasData {
   kopAlamat: string;
   kopKontak: string;
   kopLogoDataUrl: string;
+  kopImageDataUrl?: string;
   watermarkDataUrl: string;
   tampilkanWatermark: boolean;
 
