@@ -1839,14 +1839,14 @@ textarea {
 }
 
 .st-sheet {
-  padding: 36px 48px 32px;
+  padding: 14px 48px 32px;
   font-family: var(--font-serif);
   color: var(--doc-ink);
   overflow: hidden;
 }
 
 .st-kop {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   flex-shrink: 0;
 }
 

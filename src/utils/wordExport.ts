@@ -2359,11 +2359,11 @@ async function exportSuratTugasToWord(
               height: mmToTwip(paper.heightMm),
             },
             margin: {
-              top: mmToTwip(34),
+              top: mmToTwip(32),
               right: mmToTwip(marginXmm),
               bottom: mmToTwip(26),
               left: mmToTwip(marginXmm),
-              header: mmToTwip(10),
+              header: mmToTwip(5),
               footer: mmToTwip(10),
             },
           },
