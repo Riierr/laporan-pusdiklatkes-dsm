@@ -32,14 +32,14 @@ import { getPaperSpec } from './paperSizes';
 import { getActiveTrainingReport, sumCurriculumByCategory } from './reportPreset';
 import { formatJplNumber, sumAllDaysJpl, sumDayJpl } from './suratTugasPreset';
 
-const FONT_FAMILY = 'Times New Roman';
-const INK_BLACK = '000000';
+export const FONT_FAMILY = 'Times New Roman';
+export const INK_BLACK = '000000';
 
-function mmToTwip(mm: number): number {
+export function mmToTwip(mm: number): number {
   return Math.round(mm * 56.692913);
 }
 
-function sanitizeFileName(raw: string): string {
+export function sanitizeFileName(raw: string): string {
   const cleaned = raw
     .trim()
     .replace(/[\\/:*?"<>|]+/g, '')
@@ -74,7 +74,26 @@ function loadImageDimensions(src: string): Promise<{ width: number; height: numb
   });
 }
 
-async function decodeImageForDocx(dataUrl: string): Promise<DecodedImage | null> {
+async function resolveAssetToDataUrl(src: string): Promise<string | null> {
+  if (!src) return null;
+  if (src.startsWith('data:image/')) return src;
+  try {
+    const res = await fetch(src);
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return await new Promise<string | null>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  }
+}
+
+export async function decodeImageForDocx(src: string): Promise<DecodedImage | null> {
+  const dataUrl = await resolveAssetToDataUrl(src);
   if (!dataUrl || !dataUrl.startsWith('data:image/')) return null;
 
   const { width, height } = await loadImageDimensions(dataUrl);
@@ -121,7 +140,7 @@ async function decodeImageForDocx(dataUrl: string): Promise<DecodedImage | null>
   };
 }
 
-function fitSize(
+export function fitSize(
   srcW: number,
   srcH: number,
   maxW: number,
@@ -134,7 +153,7 @@ function fitSize(
   };
 }
 
-function makeRun(
+export function makeRun(
   text: string,
   opts: { bold?: boolean; italic?: boolean; sizePt?: number; underline?: boolean } = {}
 ): TextRun {
@@ -164,7 +183,7 @@ function makeMultilineParagraphs(text: string, sizePt = 11): Paragraph[] {
   );
 }
 
-const NO_BORDERS = {
+export const NO_BORDERS = {
   top: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
   bottom: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
   left: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
@@ -173,7 +192,7 @@ const NO_BORDERS = {
   insideVertical: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
 };
 
-const BLACK_BORDERS = {
+export const BLACK_BORDERS = {
   top: { style: BorderStyle.SINGLE, size: 6, color: INK_BLACK },
   bottom: { style: BorderStyle.SINGLE, size: 6, color: INK_BLACK },
   left: { style: BorderStyle.SINGLE, size: 6, color: INK_BLACK },

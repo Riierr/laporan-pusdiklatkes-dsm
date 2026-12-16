@@ -5,6 +5,7 @@ import {
   DocumentKind,
   MAX_PHOTOS_PER_SKILL,
 } from '../types/report';
+import { createDefaultArchiveKkmnData } from './archivePreset';
 import { createDefaultKkmnReportData } from './kkmnPreset';
 import {
   createDefaultTrainingReportData,
@@ -66,7 +67,7 @@ export function createEmptyReport(docType: DocumentKind = 'laporan-kegiatan'): A
     logoDataUrl: logoDsmCubeDataUrl,
     nomorSurat: '',
     judulKegiatan:
-      docType === 'laporan-kkmn'
+      docType === 'laporan-kkmn' || docType === 'laporan-arsip-kkmn'
         ? 'PELATIHAN KEWASPADAAN KEGAWATDARURATAN MATERNAL DAN NEONATAL (KKMN)'
         : 'PELATIHAN BASIC TRAUMA CARDIAC LIFE SUPPORT (BTCLS)',
     tanggalPelaksanaan: '',
@@ -107,6 +108,7 @@ export function createEmptyReport(docType: DocumentKind = 'laporan-kegiatan'): A
 
     trainingReport: emptyTraining,
     kkmnReport: emptyKkmn,
+    archiveReport: createDefaultArchiveKkmnData(true),
     suratTugas: createDefaultSuratTugasData(),
   };
 }
@@ -248,7 +250,7 @@ export function createSampleReport(
 ): ActivityReport {
   const sampleTraining = createDefaultTrainingReportData(true);
   const sampleKkmn = createDefaultKkmnReportData(true);
-  const isKkmn = docType === 'laporan-kkmn';
+  const isKkmn = docType === 'laporan-kkmn' || docType === 'laporan-arsip-kkmn';
 
   return {
     id: existingId ?? generateId('rpt'),
@@ -304,6 +306,7 @@ export function createSampleReport(
 
     trainingReport: sampleTraining,
     kkmnReport: sampleKkmn,
+    archiveReport: createDefaultArchiveKkmnData(true),
     suratTugas: createDefaultSuratTugasData(),
   };
 }

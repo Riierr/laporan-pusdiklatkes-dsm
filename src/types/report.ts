@@ -1,6 +1,10 @@
 export type ReportTemplate = 'formal' | 'compact';
 
-export type DocumentKind = 'laporan-kegiatan' | 'laporan-kkmn' | 'surat-tugas-fasil';
+export type DocumentKind =
+  | 'laporan-kegiatan'
+  | 'laporan-kkmn'
+  | 'laporan-arsip-kkmn'
+  | 'surat-tugas-fasil';
 
 export type PaperSize = 'a4' | 'f4' | 'letter' | 'legal';
 
@@ -346,8 +350,133 @@ export interface ActivityReport {
   trainingReport: TrainingReportData;
   kkmnReport: TrainingReportData;
 
+  // Data Laporan Arsipan Perusahaan (Format Kelas A / KKMN)
+  archiveReport: ArchiveReportData;
+
   // Data Template Surat Tugas Fasilitator + Jadwal
   suratTugas: SuratTugasData;
+}
+
+export interface ArchivePanitiaRow {
+  id: string;
+  nama: string;
+  jabatan: string;
+  kehadiran: string[];
+}
+
+export interface ArchiveScoreRow {
+  id: string;
+  nama: string;
+  nilaiPreTest: string;
+  nilaiPostTest: string;
+  nilaiAkhir: string;
+  statusKelulusan: string;
+}
+
+export interface ArchiveReportData {
+  // Cover
+  coverBaris1: string;
+  coverBaris2: string;
+  coverAngkatan: string;
+  coverKerjasama1: string;
+  coverKerjasama2: string;
+  coverKerjasama3: string;
+  logoLeftDataUrl: string;
+  logoRightDataUrl: string;
+  coverTahun: string;
+
+  // Kata Pengantar
+  kataPengantarParagraf1: string;
+  kataPengantarParagraf2: string;
+  kataPengantarParagraf3: string;
+  pengesahanTanggal: string;
+  pengesahanNama: string;
+  pengesahanJabatan: string;
+
+  // BAB I - Persiapan Pelatihan
+  bab1AdminIntro: string;
+  bab1AdminList: string[];
+  bab1TeknisIntro: string;
+  bab1TeknisList: string[];
+
+  // BAB II - Pelaksanaan Pelatihan
+  bab2PesertaText: string;
+  bab2FasilitatorIntro: string;
+  bab2FasilitatorList: string[];
+  bab2HariKegiatan: string;
+  bab2TanggalDaring: string;
+  bab2TanggalLuring: string;
+  bab2TempatPelaksanaan: string;
+  bab2MetodeText: string;
+  bab2PembiayaanText: string;
+
+  // BAB III - Evaluasi Pelatihan
+  bab3EvaluasiParagraf1: string;
+  bab3EvaluasiParagraf2: string;
+
+  // BAB IV - Lampiran - Lampiran
+  tampilkanSlotKosong: boolean;
+  lampiranAHeading: string;
+
+  mouLink: string;
+  mouImages: ReportPhoto[];
+  suratPermohonanImages: ReportPhoto[];
+  suratTugasLpkbnImages: ReportPhoto[];
+
+  rapat1UndanganZoomUrl: string;
+  rapat1MeetingId: string;
+  rapat1Passcode: string;
+  rapat1UndanganImages: ReportPhoto[];
+  rapat1AbsensiImages: ReportPhoto[];
+  notulen1Tanggal: string;
+  notulen1Items: string[];
+
+  suratNarasumberImages: ReportPhoto[];
+  kakLink: string;
+  kakImages: ReportPhoto[];
+  captureWaBahanAjarImages: ReportPhoto[];
+  suratRegistrasiImages: ReportPhoto[];
+  capturePlataranTerbitImages: ReportPhoto[];
+
+  rapat2UndanganImages: ReportPhoto[];
+  rapat2AbsensiImages: ReportPhoto[];
+  notulen2Tanggal: string;
+  notulen2Items: string[];
+
+  rapat3UndanganImages: ReportPhoto[];
+  rapat3WaPmpImages: ReportPhoto[];
+  rapat3ZoomAbsensiImages: ReportPhoto[];
+  notulen3Tanggal: string;
+  notulen3Agenda: string[];
+  notulen3PembahasanIntro: string[];
+  notulen3PembahasanPlataran: string[];
+  notulen3PembahasanAkhir: string;
+  notulen3Keputusan: string[];
+  notulen3TindakLanjut: string[];
+  notulen3Penutup: string;
+
+  // Dokumentasi & Evaluasi (a - g)
+  fotoRuangKelasImages: ReportPhoto[];
+  fotoPreTestImages: ReportPhoto[];
+  fotoMateriSkillImages: ReportPhoto[];
+  absenPesertaImages: ReportPhoto[];
+  absenPenyelenggaraImages: ReportPhoto[];
+
+  // Tabel Daftar Hadir Panitia
+  panitiaJudul: string;
+  panitiaNamaPelatihan: string;
+  panitiaKerjasama: string;
+  panitiaTempatWaktu: string;
+  panitiaTanggalCols: string[];
+  panitiaRows: ArchivePanitiaRow[];
+  panitiaManagerLabel: string;
+  panitiaManagerNama: string;
+  panitiaManagerNirp: string;
+
+  fotoPostTestImages: ReportPhoto[];
+  nilaiPesertaRows: ArchiveScoreRow[];
+  surveyLink: string;
+  surveyImages: ReportPhoto[];
 }
 
 export interface ReportDraftMeta {

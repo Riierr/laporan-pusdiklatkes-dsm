@@ -1,12 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { ZoomIn, ZoomOut } from 'lucide-react';
 import { ActivityReport, PaperSize, ReportTemplate } from '../types/report';
+import { countArchiveReportPhotos } from '../utils/archivePreset';
 import { getPaperSpec, PAPER_OPTIONS } from '../utils/paperSizes';
 import {
   countTrainingReportPhotos,
   countTrainingReportSessions,
   getActiveTrainingReport,
 } from '../utils/reportPreset';
+import { ArchiveReportPreview } from './ArchiveReportPreview';
 import { SuratTugasPreview } from './SuratTugasPreview';
 import { TrainingReportPreview } from './TrainingReportPreview';
 
@@ -25,9 +27,14 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
   const [zoom, setZoom] = useState(0.85);
   const [suratTugasPageCount, setSuratTugasPageCount] = useState(5);
   const [trainingPageCount, setTrainingPageCount] = useState(12);
+  const [archivePageCount, setArchivePageCount] = useState(20);
   const paper = useMemo(() => getPaperSpec(report.paperSize), [report.paperSize]);
 
   const activeTrainingReport = useMemo(() => getActiveTrainingReport(report), [report]);
+  const totalArchivePhotos = useMemo(
+    () => countArchiveReportPhotos(report.archiveReport),
+    [report.archiveReport]
+  );
 
   const totalSessions = useMemo(
     () => countTrainingReportSessions(activeTrainingReport),
@@ -40,7 +47,11 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
   );
 
   const totalPages =
-    report.docType === 'surat-tugas-fasil' ? suratTugasPageCount : trainingPageCount;
+    report.docType === 'surat-tugas-fasil'
+      ? suratTugasPageCount
+      : report.docType === 'laporan-arsip-kkmn'
+        ? archivePageCount
+        : trainingPageCount;
 
   return (
     <section
@@ -76,7 +87,9 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
           <span className="preview-meta-text">
             {report.docType === 'surat-tugas-fasil'
               ? `${totalPages} hal · ${report.suratTugas.assignees.length} petugas`
-              : `${totalPages} hal · ${totalSessions} sesi · ${totalTrainingPhotos} foto`}
+              : report.docType === 'laporan-arsip-kkmn'
+                ? `${totalPages} hal · ${report.archiveReport.nilaiPesertaRows.length} nilai · ${totalArchivePhotos} lampiran`
+                : `${totalPages} hal · ${totalSessions} sesi · ${totalTrainingPhotos} foto`}
           </span>
         </div>
 
@@ -127,6 +140,12 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
               data={report.suratTugas}
               paper={paper}
               onPageCountChange={setSuratTugasPageCount}
+            />
+          ) : report.docType === 'laporan-arsip-kkmn' ? (
+            <ArchiveReportPreview
+              data={report.archiveReport}
+              paper={paper}
+              onPageCountChange={setArchivePageCount}
             />
           ) : (
             <TrainingReportPreview

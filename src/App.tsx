@@ -1,12 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Eye, FileEdit, X } from 'lucide-react';
+import { ArchiveReportTab } from './components/ArchiveReportEditor';
 import { DraftsDrawer } from './components/DraftsDrawer';
 import { EditorPanel, EditorTab } from './components/EditorPanel';
 import { ExportFormat, HeaderBar } from './components/HeaderBar';
 import { ReportPreview } from './components/ReportPreview';
 import { SuratTugasTab } from './components/SuratTugasEditor';
-import { ActivityReport, SuratTugasData, TrainingReportData } from './types/report';
+import {
+  ActivityReport,
+  ArchiveReportData,
+  SuratTugasData,
+  TrainingReportData,
+} from './types/report';
+import { createDefaultArchiveKkmnData } from './utils/archivePreset';
 import { exportReportToPdf } from './utils/pdfExport';
+import { exportArchiveReportToWord } from './utils/archiveWordExport';
 import { getActiveTrainingReport } from './utils/reportPreset';
 import { exportReportToWord } from './utils/wordExport';
 import { createEmptyReport, createSampleReport } from './utils/sampleData';
@@ -24,6 +32,7 @@ export function App() {
   const [activeId, setActiveId] = useState<string>(initialState.active.id);
   const [activeTab, setActiveTab] = useState<EditorTab>('cover');
   const [suratTugasTab, setSuratTugasTab] = useState<SuratTugasTab>('kop-surat');
+  const [archiveTab, setArchiveTab] = useState<ArchiveReportTab>('cover-pengantar');
   const [mobilePane, setMobilePane] = useState<'editor' | 'preview'>('editor');
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
@@ -89,12 +98,19 @@ export function App() {
     });
   };
 
+  const handleUpdateArchiveReport = (patch: Partial<ArchiveReportData>) => {
+    handleUpdateReport({
+      archiveReport: { ...activeReport.archiveReport, ...patch },
+    });
+  };
+
   const handleCreateNew = () => {
     const fresh = createEmptyReport(activeReport.docType);
     setDrafts((prev) => [fresh, ...prev]);
     setActiveId(fresh.id);
     setActiveTab('cover');
     setSuratTugasTab('kop-surat');
+    setArchiveTab('cover-pengantar');
     setBanner(null);
   };
 
@@ -105,19 +121,29 @@ export function App() {
         ? {
           ...sample,
           trainingReport: activeReport.trainingReport,
+          archiveReport: activeReport.archiveReport,
           suratTugas: activeReport.suratTugas,
         }
-        : activeReport.docType === 'laporan-kegiatan'
+        : activeReport.docType === 'laporan-arsip-kkmn'
           ? {
-            ...sample,
-            kkmnReport: activeReport.kkmnReport,
-            suratTugas: activeReport.suratTugas,
-          }
-          : {
             ...sample,
             trainingReport: activeReport.trainingReport,
             kkmnReport: activeReport.kkmnReport,
-          };
+            suratTugas: activeReport.suratTugas,
+          }
+          : activeReport.docType === 'laporan-kegiatan'
+            ? {
+              ...sample,
+              kkmnReport: activeReport.kkmnReport,
+              archiveReport: activeReport.archiveReport,
+              suratTugas: activeReport.suratTugas,
+            }
+            : {
+              ...sample,
+              trainingReport: activeReport.trainingReport,
+              kkmnReport: activeReport.kkmnReport,
+              archiveReport: activeReport.archiveReport,
+            };
     setDrafts((prev) => prev.map((d) => (d.id === activeReport.id ? merged : d)));
     setBanner(null);
   };
@@ -138,6 +164,12 @@ export function App() {
         detailTempat: '',
       };
       handleUpdateReport({ suratTugas: blankSurat });
+    } else if (activeReport.docType === 'laporan-arsip-kkmn') {
+      const blankArchive = {
+        ...createDefaultArchiveKkmnData(false),
+        nilaiPesertaRows: [],
+      };
+      handleUpdateReport({ archiveReport: blankArchive });
     } else if (activeReport.docType === 'laporan-kkmn') {
       const blankKkmn = createEmptyReport('laporan-kkmn');
       handleUpdateReport({
@@ -173,14 +205,24 @@ export function App() {
     const exportTitle =
       activeReport.docType === 'surat-tugas-fasil'
         ? `Surat_Tugas_${activeReport.suratTugas.nomorSurat || 'Fasil'}`
-        : getActiveTrainingReport(activeReport).coverJudulPelatihan ||
-        activeReport.judulKegiatan ||
-        'Dokumen_Laporan_Pelatihan';
+        : activeReport.docType === 'laporan-arsip-kkmn'
+          ? [activeReport.archiveReport.coverBaris2, activeReport.archiveReport.coverAngkatan]
+              .filter(Boolean)
+              .join('_') || 'Laporan_Arsip_KKMN'
+          : getActiveTrainingReport(activeReport).coverJudulPelatihan ||
+            activeReport.judulKegiatan ||
+            'Dokumen_Laporan_Pelatihan';
     try {
       if (format === 'word') {
-        await exportReportToWord(activeReport, (statusText) => {
-          setExportProgress(statusText);
-        });
+        if (activeReport.docType === 'laporan-arsip-kkmn') {
+          await exportArchiveReportToWord(activeReport, (statusText) => {
+            setExportProgress(statusText);
+          });
+        } else {
+          await exportReportToWord(activeReport, (statusText) => {
+            setExportProgress(statusText);
+          });
+        }
       } else {
         if (!previewContainerRef.current) return;
         await exportReportToPdf(
@@ -258,12 +300,15 @@ export function App() {
             report={activeReport}
             activeTab={activeTab}
             suratTugasTab={suratTugasTab}
+            archiveTab={archiveTab}
             draftCount={drafts.length}
             onTabChange={setActiveTab}
             onSuratTugasTabChange={setSuratTugasTab}
+            onArchiveTabChange={setArchiveTab}
             onDocTypeChange={(docType) => handleUpdateReport({ docType })}
             onUpdate={handleUpdateReport}
             onUpdateTrainingReport={handleUpdateTrainingReport}
+            onUpdateArchiveReport={handleUpdateArchiveReport}
             onUpdateSuratTugas={handleUpdateSuratTugas}
             onOpenDrafts={() => setIsDrawerOpen(true)}
             onCreateNew={handleCreateNew}

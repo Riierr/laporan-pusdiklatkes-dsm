@@ -16,6 +16,7 @@ import logoDsmCubeDataUrl from '../assets/logo-dsm-cube.png?inline';
 import logoDsmDataUrl from '../assets/logo-dsm.png?inline';
 import {
   ActivityReport,
+  ArchiveReportData,
   CurriculumCategory,
   CurriculumItem,
   DocumentKind,
@@ -33,6 +34,7 @@ import {
 } from '../utils/reportPreset';
 import { generateId } from '../utils/sampleData';
 import { AppendixEditor } from './AppendixEditor';
+import { ArchiveReportEditor, ArchiveReportTab } from './ArchiveReportEditor';
 import { SuratTugasEditor, SuratTugasTab } from './SuratTugasEditor';
 import { TrainingExecutionEditor } from './TrainingExecutionEditor';
 
@@ -42,12 +44,15 @@ interface EditorPanelProps {
   report: ActivityReport;
   activeTab: EditorTab;
   suratTugasTab: SuratTugasTab;
+  archiveTab: ArchiveReportTab;
   draftCount: number;
   onTabChange: (tab: EditorTab) => void;
   onSuratTugasTabChange: (tab: SuratTugasTab) => void;
+  onArchiveTabChange: (tab: ArchiveReportTab) => void;
   onDocTypeChange: (docType: DocumentKind) => void;
   onUpdate: (patch: Partial<ActivityReport>) => void;
   onUpdateTrainingReport: (patch: Partial<TrainingReportData>) => void;
+  onUpdateArchiveReport: (patch: Partial<ArchiveReportData>) => void;
   onUpdateSuratTugas: (patch: Partial<SuratTugasData>) => void;
   onOpenDrafts: () => void;
   onCreateNew: () => void;
@@ -130,12 +135,15 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
   report,
   activeTab,
   suratTugasTab,
+  archiveTab,
   draftCount,
   onTabChange,
   onSuratTugasTabChange,
+  onArchiveTabChange,
   onDocTypeChange,
   onUpdate,
   onUpdateTrainingReport,
+  onUpdateArchiveReport,
   onUpdateSuratTugas,
   onOpenDrafts,
   onCreateNew,
@@ -281,6 +289,17 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
         <button
           type="button"
           role="tab"
+          aria-selected={report.docType === 'laporan-arsip-kkmn'}
+          className={`doc-kind-btn${
+            report.docType === 'laporan-arsip-kkmn' ? ' is-active' : ''
+          }`}
+          onClick={() => onDocTypeChange('laporan-arsip-kkmn')}
+        >
+          Arsip KKMN
+        </button>
+        <button
+          type="button"
+          role="tab"
           aria-selected={report.docType === 'surat-tugas-fasil'}
           className={`doc-kind-btn${
             report.docType === 'surat-tugas-fasil' ? ' is-active' : ''
@@ -297,6 +316,14 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
           activeTab={suratTugasTab}
           onTabChange={onSuratTugasTabChange}
           onChange={onUpdateSuratTugas}
+          onError={onError}
+        />
+      ) : report.docType === 'laporan-arsip-kkmn' ? (
+        <ArchiveReportEditor
+          data={report.archiveReport}
+          activeTab={archiveTab}
+          onTabChange={onArchiveTabChange}
+          onChange={onUpdateArchiveReport}
           onError={onError}
         />
       ) : (

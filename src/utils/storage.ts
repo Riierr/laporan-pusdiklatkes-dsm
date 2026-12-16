@@ -1,4 +1,8 @@
 import { ActivityReport, DocumentKind, MAX_PHOTOS_PER_SKILL, ReportDraftMeta } from '../types/report';
+import {
+  countArchiveReportPhotos,
+  normalizeArchiveReportData,
+} from './archivePreset';
 import { createDefaultKkmnReportData } from './kkmnPreset';
 import {
   countTrainingReportPhotos,
@@ -13,6 +17,7 @@ const ACTIVE_ID_KEY = 'laporkit_active_id_v1';
 
 function normalizeDocType(rawDocType: unknown): DocumentKind {
   if (rawDocType === 'surat-tugas-fasil') return 'surat-tugas-fasil';
+  if (rawDocType === 'laporan-arsip-kkmn') return 'laporan-arsip-kkmn';
   if (rawDocType === 'laporan-kkmn') return 'laporan-kkmn';
   return 'laporan-kegiatan';
 }
@@ -41,6 +46,7 @@ function normalizeDraft(raw: Partial<ActivityReport>): ActivityReport {
     pihak2: { ...base.pihak2, ...(raw.pihak2 ?? {}) },
     trainingReport: normalizeTrainingReportData(raw.trainingReport),
     kkmnReport: normalizeTrainingReportData(raw.kkmnReport, createDefaultKkmnReportData(false)),
+    archiveReport: normalizeArchiveReportData(raw.archiveReport),
     suratTugas: rawSurat
       ? {
           ...defaultSurat,
@@ -120,7 +126,21 @@ export function extractDraftMeta(drafts: ActivityReport[]): ReportDraftMeta[] {
   return drafts
     .map((d) => {
       const isSurat = d.docType === 'surat-tugas-fasil';
+      const isArsip = d.docType === 'laporan-arsip-kkmn';
       const isKkmn = d.docType === 'laporan-kkmn';
+      if (isArsip) {
+        const ar = normalizeArchiveReportData(d.archiveReport);
+        return {
+          id: d.id,
+          judulKegiatan:
+            [ar.coverBaris2, ar.coverAngkatan].filter(Boolean).join(' ') ||
+            'Arsip KKMN Kelas A',
+          namaInstansi: ar.panitiaKerjasama || 'LPKBN × PT. Darussalam Sepakat Mandiri',
+          updatedAt: d.updatedAt,
+          photoCount: countArchiveReportPhotos(ar),
+          skillCount: ar.nilaiPesertaRows.length,
+        };
+      }
       const tr = isKkmn
         ? normalizeTrainingReportData(d.kkmnReport, createDefaultKkmnReportData(false))
         : normalizeTrainingReportData(d.trainingReport);
