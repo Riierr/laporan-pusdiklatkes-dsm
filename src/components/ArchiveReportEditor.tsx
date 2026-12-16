@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import logoDsmDataUrl from '../assets/logo-dsm.png?inline';
 import logoLpkbnDataUrl from '../assets/logo-lpkbn.jpg?inline';
+import { ComboSelectInput } from './ComboSelectInput';
+import { DateAssignmentInput } from './DateAssignmentInput';
 import { ArchivePanitiaRow, ArchiveReportData, ArchiveScoreRow } from '../types/report';
 import { compressImageFile, isAcceptedImageFile } from '../utils/image';
 import { generateId } from '../utils/sampleData';
@@ -38,10 +40,60 @@ interface ArchiveReportEditorProps {
   onError: (msg: string) => void;
 }
 
+export const ARCHIVE_FASILITATOR_OPTIONS = [
+  'Bd. Arista Ardilla S.Si.T., M.K.M',
+  'Ners. Azhari, S.Kep',
+  'dr. Bob Irsan, Sp.OG',
+  'Cut Rosnawati, S.ST., M.Keb',
+  'dr. Deasy Nediyanti, Sp.A',
+  'Desy Azzura, S.Tr.Keb',
+  'Bd. Devi Andriani, S.SiT., MKM',
+  'Bdn. Dewina Susanti, S.ST., M.Keb',
+  'Bd. Dian Meilanie, M.Keb',
+  'Bd. Erjuliani, S.Si.T',
+  'Ns. Feandi Putera, S.Kep., M.Kep',
+  'Fernando Lenta, S.Kep., C.MD., M.Sc',
+  'Bd. Fitria, S.ST., M.K.M., M.Keb',
+  'Bdn. Imelda Diana Marsilia, SST., SKM., M.Keb',
+  'Bd. Ismawati, S.Tr.Keb',
+  'Ns. Joike James Lumataw, S.Kep',
+  'Ners. Lenawida, S.Kep., M.Kes',
+  'dr. M. Arif Matondang, Sp.A',
+  'Ns. Mahzar, S.Kep., M.M',
+  'Dr. Maidar, M.Kes',
+  'Ns. Maimun Thasir, S.Kep., M.Kep',
+  'Maskurah, S.Keb',
+  'Bd. Muaddah, S.SiT., S.Pd., M.Keb',
+  'Ns. Muhamad Syukran, S.Kep',
+  'dr. Muhammad Yusuf, Sp.OG',
+  'Dr. Bdn. Murniati, S.Tr.Keb., MKM., M.Keb',
+  'Nizan Mauyah, S.SiT., SKM., M.Kes',
+  'Bdn. Nurheriani, S.Keb',
+  'Nurmi, S.SiT., M.Keb',
+  'Nurul Fitri, S.Tr.Keb',
+  'Nurul Husna, S.Tr.Keb',
+  'Bd. Nyanyak Mutia, M.Keb',
+  'Bd. Rinasari Marliaty., S.SiT., M.K.M',
+  'Saiful Ahmad, SKM., M.Kes',
+  'Siti Nurhasiyah Jamil, M.Keb',
+  'Ns. Suwandi I. Luneto, S.Kep., M.Kes',
+  'Suwarni, SKM., MPH',
+  'Bd. Titin Atiti S.ST., M.K.M',
+  'Ns. Towe Christian Pamantung, S.ST., M.Kes',
+  'Tri Rahayu Dara Setia Budi',
+  'Bd. Zahara, S.SiT., MMKes., M.Keb',
+  'Ns. Zoel Hafiqi, S.Kep',
+  'Ns. Zuheri, S.Kep., M.Kes',
+  'Bd. Zuraida, S.Tr.Keb',
+] as const;
+
 interface ArchiveListFieldProps {
   label: string;
   items: string[];
   bulletStyle?: 'number' | 'bullet';
+  suggestions?: readonly string[];
+  placeholder?: string;
+  toggleLabel?: string;
   onChange: (next: string[]) => void;
 }
 
@@ -49,6 +101,9 @@ const ArchiveListField: React.FC<ArchiveListFieldProps> = ({
   label,
   items,
   bulletStyle = 'number',
+  suggestions,
+  placeholder,
+  toggleLabel,
   onChange,
 }) => (
   <div className="field">
@@ -72,16 +127,32 @@ const ArchiveListField: React.FC<ArchiveListFieldProps> = ({
           <span className="field-hint" style={{ minWidth: 20 }}>
             {bulletStyle === 'number' ? `${idx + 1}.` : '•'}
           </span>
-          <input
-            type="text"
-            className="input"
-            value={val}
-            onChange={(e) => {
-              const next = [...items];
-              next[idx] = e.target.value;
-              onChange(next);
-            }}
-          />
+          {suggestions ? (
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <ComboSelectInput
+                value={val}
+                options={suggestions}
+                onChange={(nextVal) => {
+                  const next = [...items];
+                  next[idx] = nextVal;
+                  onChange(next);
+                }}
+                placeholder={placeholder}
+                toggleLabel={toggleLabel}
+              />
+            </div>
+          ) : (
+            <input
+              type="text"
+              className="input"
+              value={val}
+              onChange={(e) => {
+                const next = [...items];
+                next[idx] = e.target.value;
+                onChange(next);
+              }}
+            />
+          )}
           <button
             type="button"
             className="btn btn-sm btn-danger-ghost"
@@ -523,6 +594,9 @@ export const ArchiveReportEditor: React.FC<ArchiveReportEditorProps> = ({
             <ArchiveListField
               label="Daftar Nama Pengajar / Fasilitator"
               items={data.bab2FasilitatorList}
+              suggestions={ARCHIVE_FASILITATOR_OPTIONS}
+              placeholder="Ketik beberapa huruf / pilih pengajar..."
+              toggleLabel="Pilih nama pengajar / fasilitator"
               onChange={(bab2FasilitatorList) => onChange({ bab2FasilitatorList })}
             />
 
@@ -558,24 +632,28 @@ export const ArchiveReportEditor: React.FC<ArchiveReportEditorProps> = ({
                 <label className="field-label" htmlFor="ar-b2-dar">
                   2. Tanggal Kegiatan (Daring)
                 </label>
-                <input
+                <DateAssignmentInput
                   id="ar-b2-dar"
-                  type="text"
-                  className="input"
                   value={data.bab2TanggalDaring}
-                  onChange={(e) => onChange({ bab2TanggalDaring: e.target.value })}
+                  onChange={(bab2TanggalDaring) => onChange({ bab2TanggalDaring })}
+                  prefix="Daring"
+                  monthStyle="full"
+                  placeholder="Daring 16–18 Juli 2026"
+                  ariaLabel="Pilih tanggal kegiatan daring dari kalender"
                 />
               </div>
               <div className="field">
                 <label className="field-label" htmlFor="ar-b2-lur">
                   Tanggal Kegiatan (Luring)
                 </label>
-                <input
+                <DateAssignmentInput
                   id="ar-b2-lur"
-                  type="text"
-                  className="input"
                   value={data.bab2TanggalLuring}
-                  onChange={(e) => onChange({ bab2TanggalLuring: e.target.value })}
+                  onChange={(bab2TanggalLuring) => onChange({ bab2TanggalLuring })}
+                  prefix="Luring"
+                  monthStyle="full"
+                  placeholder="Luring 19–21 Juli 2026"
+                  ariaLabel="Pilih tanggal kegiatan luring dari kalender"
                 />
               </div>
             </div>
